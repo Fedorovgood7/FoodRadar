@@ -14,6 +14,7 @@ import (
 	"net/http"
 	"net/mail"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -21,6 +22,8 @@ import (
 )
 
 type input struct {
+	Equipment                       []string
+	Custom, Unit                    string
 	Email, Password, Name, Timezone string
 	Ingredient                      int64
 	Quantity                        *float64
@@ -47,6 +50,7 @@ func accounts(router chi.Router, db *pgxpool.Pool) {
 				next.ServeHTTP(w, r)
 			})
 		})
+		registerRecipes(r)
 		handle := func(w http.ResponseWriter, r *http.Request) {
 			ctx := r.Context()
 			path := r.URL.Path
@@ -138,7 +142,19 @@ func accounts(router chi.Router, db *pgxpool.Pool) {
 					cookie("", -1)
 					break
 				}
-				err = db.QueryRow(ctx, "SELECT row_to_json(p) FROM (SELECT email,name,timezone FROM users WHERE id=$1)p", uid).Scan(&data)
+				err = db.QueryRow(ctx, "SELECT row_to_json(p) FROM (SELECT email,name,timezone,equipment FROM users WHERE id=$1)p", uid).Scan(&data)
+			case path == "/api/v1/me/equipment":
+				if in.Equipment == nil || len(in.Equipment) > len(devices) {
+					bad()
+					return
+				}
+				for _, v := range in.Equipment {
+					if !slices.Contains(devices, v) {
+						bad()
+						return
+					}
+				}
+				_, err = db.Exec(ctx, "UPDATE users SET equipment=$2 WHERE id=$1", uid, in.Equipment)
 			case path == "/api/v1/me/preferences":
 				if !validProfile() {
 					bad()
@@ -147,9 +163,9 @@ func accounts(router chi.Router, db *pgxpool.Pool) {
 				_, err = db.Exec(ctx, "UPDATE users SET name=$2,timezone=$3 WHERE id=$1", uid, in.Name, in.Timezone)
 			case path == "/api/v1/me/pantry":
 				err = db.QueryRow(ctx, `SELECT coalesce(json_agg(p),'[]') FROM (
- SELECT l.id,ingredient_id AS ingredient,i.name,unit,quantity,approximate,expires_on AS expires,
+ SELECT l.id,coalesce(ingredient_id,0) AS ingredient,coalesce(custom_name,i.name) AS name,coalesce(i.unit,custom_unit) AS unit,i.name AS canonical,custom_name AS custom,quantity,approximate,expires_on AS expires,
  expires_on-(now() AT TIME ZONE u.timezone)::date AS days
- FROM pantry_lots l JOIN users u ON u.id=l.user_id JOIN ingredients i ON i.id=l.ingredient_id
+ FROM pantry_lots l JOIN users u ON u.id=l.user_id LEFT JOIN ingredients i ON i.id=l.ingredient_id
  WHERE l.user_id=$1 ORDER BY expires_on,l.id)p`, uid).Scan(&data)
 			default:
 				id, _ := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
@@ -168,6 +184,15 @@ func accounts(router chi.Router, db *pgxpool.Pool) {
 					}
 					sql := "INSERT INTO pantry_lots(user_id,ingredient_id,quantity,approximate,expires_on) SELECT $1,id,$3,$4,$5::text::date FROM ingredients WHERE id=$2 RETURNING id"
 					args := []any{uid, in.Ingredient, in.Quantity, in.Approximate, in.Expires}
+					if r.Method == "POST" && in.Custom != "" {
+						name := strings.TrimSpace(in.Custom)
+						if name == "" || len([]rune(name)) > 100 || !slices.Contains([]string{"г", "мл", "шт."}, in.Unit) {
+							bad()
+							return
+						}
+						sql = "INSERT INTO pantry_lots(user_id,ingredient_id,quantity,approximate,expires_on,custom_name,custom_unit) SELECT $1,i.id,$3,$4,$5::text::date,$6,$7 FROM (VALUES(1)) AS x(n) LEFT JOIN ingredients i ON i.id=$2 WHERE $2=0 OR i.unit=$7 RETURNING id"
+						args = append(args, name, in.Unit)
+					}
 					if r.Method == "PATCH" {
 						sql = "UPDATE pantry_lots SET quantity=$3,approximate=$4,expires_on=$5::text::date WHERE user_id=$1 AND id=$2 RETURNING id"
 						args[1] = id
@@ -193,6 +218,7 @@ func accounts(router chi.Router, db *pgxpool.Pool) {
 		for _, action := range []string{"register", "login", "logout"} {
 			r.Post("/auth/"+action, handle)
 		}
+		r.Put("/me/equipment", handle)
 		r.Get("/me", handle)
 		r.Delete("/me", handle)
 		r.Patch("/me/preferences", handle)

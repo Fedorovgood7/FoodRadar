@@ -40,3 +40,11 @@
 Браузер обращается к /api/v1 через Next.js. Для записи передавать X-FoodRadar со значением 1, тело JSON. Сессия fr_session устанавливается сервером. Успешные операции изменения возвращают 204. GET /me возвращает email, name и timezone. Регистрация требует эти поля и password. PATCH /me/preferences принимает name и timezone.
 
 GET /me/pantry возвращает массив партий с days относительно локального дня пользователя. POST /me/pantry/lots принимает ingredient (ID из каталога), quantity (число или null), approximate (boolean) и expires (YYYY-MM-DD или null). Единица задаётся каталогом. PATCH /me/pantry/lots/{id} заменяет сразу все три изменяемых поля, ингредиент неизменяем. DELETE по тому же адресу удаляет одну партию. Контроль конкурентных изменений по версии ещё не реализован.
+
+## Рецепты и личные продукты · 000003
+
+GET /equipment возвращает доступные названия. PUT /me/equipment принимает equipment (массив строк). GET /me включает equipment, null означает отсутствие настройки.
+
+POST /me/pantry/lots дополнительно принимает custom (личное название), unit (г, мл или шт.) и ingredient (0 без связи или идентификатор с той же единицей).
+
+GET /recipes и GET /recipes/{id} отдают исходные карточки. POST /recipes/match принимает снимок lots из GET /me/pantry, equipment, servings от 1 до 12 и необязательный cream для омлета. Гости передают canonical и unit без количества. Результат — массив карточек со статусом Group, пояснениями Parts[].Note, ToolNote, Soon и Score. Расчёт не меняет кладовую.
