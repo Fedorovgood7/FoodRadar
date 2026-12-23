@@ -8,3 +8,7 @@ node_modules/
 
 frontend/next-env.d.ts
 frontend/AGENTS.md
+test-results/
+playwright-report/
+*.dump
+*.pem
