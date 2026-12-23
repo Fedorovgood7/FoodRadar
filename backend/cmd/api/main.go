@@ -20,12 +20,13 @@ type ingredient struct {
 
 func routes(db *pgxpool.Pool) http.Handler {
 	r := chi.NewRouter()
+	r.Use(protect)
 	accounts(r, db)
 	r.Get("/healthz", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(200) })
 	r.Get("/readyz", func(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
 		defer cancel()
-		if _, err := db.Exec(ctx, "SELECT id FROM pantry_lots LIMIT 0"); err != nil {
+		if _, err := db.Exec(ctx, "SELECT n.id FROM nutrition_entries n, shopping_lists s, pantry_lots l LIMIT 0"); err != nil {
 			http.Error(w, "unavailable", 503)
 			return
 		}
@@ -59,6 +60,6 @@ func main() {
 		log.Fatal("invalid database configuration")
 	}
 	defer db.Close()
-	s := http.Server{Addr: ":8080", Handler: routes(db), ReadHeaderTimeout: 5 * time.Second}
+	s := http.Server{Addr: ":8080", Handler: routes(db), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 32768}
 	log.Fatal(s.ListenAndServe())
 }

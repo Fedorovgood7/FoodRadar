@@ -1,5 +1,13 @@
 async function proxy(req: Request) {
   const { pathname, search } = new URL(req.url);
+  if (
+    req.method !== "GET" &&
+    (req.headers.get("sec-fetch-site") === "cross-site" ||
+      req.headers.get("x-foodradar") !== "1")
+  )
+    return new Response("Запрос отклонён", { status: 403 });
+  if (Number(req.headers.get("content-length")) > 1048576)
+    return new Response(null, { status: 413 });
   const headers = new Headers();
   for (const key of ["cookie", "content-type", "x-foodradar"]) {
     const value = req.headers.get(key);

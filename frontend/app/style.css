@@ -474,3 +474,75 @@ summary,
     flex-wrap: wrap;
   }
 }
+:focus-visible {
+  outline: 3px solid #915411;
+  outline-offset: 3px;
+}
+html {
+  scroll-padding-bottom: 105px;
+}
+.title,
+.stock,
+.tools,
+.products button {
+  overflow-wrap: anywhere;
+}
+.title,
+.stock {
+  flex-wrap: wrap;
+}
+.title > *,
+.stock > *,
+.metrics > *,
+.dishGrid > *,
+.panel,
+.inlineForm label {
+  min-width: 0;
+  max-width: 100%;
+}
+video {
+  max-width: 100%;
+  border-radius: 14px;
+}
+input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  accent-color: #24553e;
+  vertical-align: middle;
+}
+@media (max-width: 990px) {
+  main {
+    padding-bottom: calc(100px + env(safe-area-inset-bottom));
+  }
+  nav button:not(.brand):not(:last-child) {
+    min-height: 54px;
+    font-size: clamp(11px, 3.2vw, 15px);
+  }
+}
+@media (max-width: 480px) {
+  .panel,
+  .columns section {
+    padding: 16px;
+  }
+  .inlineForm {
+    gap: 6px;
+  }
+  .inlineForm button {
+    padding-inline: 12px;
+  }
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  input:not([type="checkbox"]),
+  select {
+    font-size: 16px;
+    padding-inline: 12px;
+  }
+  .dishGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .searchBar,
+  .search {
+    min-width: 0;
+  }
+}

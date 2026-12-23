@@ -111,7 +111,7 @@ func accounts(router chi.Router, db *pgxpool.Pool) {
 				}
 				token := rand.Text()
 				key := sha256.Sum256([]byte(token))
-				_, err = db.Exec(ctx, "INSERT INTO sessions VALUES($1,$2,now()+interval '7 days')", key[:], uid)
+				_, err = db.Exec(ctx, "WITH cleanup AS (DELETE FROM sessions WHERE user_id=$2 AND expires_at<=now()) INSERT INTO sessions VALUES($1,$2,now()+interval '7 days')", key[:], uid)
 				if err != nil {
 					fail()
 					return
