@@ -1,46 +1,31 @@
 package main
 
 import (
+	_ "embed"
 	"encoding/json"
 	"fmt"
+	"foodradar/internal/catalog"
 	"github.com/go-chi/chi/v5"
 	"math"
 	"net/http"
 	"slices"
 	"sort"
+	"time"
 )
 
-var devices = []string{"Плита", "Духовка", "Микроволновка", "Аэрогриль", "Мультиварка", "Блендер", "Миксер", "Гриль"}
+var devices = catalog.Devices
 
-type part struct {
-	Name, Unit string
-	Amount     float64
-	Weight     int
-	Note       string
-}
-type recipe struct {
-	ID                 int
-	Title, Description string
-	Prep, Cook         int
-	Nutrition          []int
-	Parts              []part
-	Tools, Steps       []string
-}
+type recipe = catalog.Recipe
 
-var menu = []recipe{
-	{0, "Омлет со шпинатом и томатами", "Нежный омлет с сочными томатами и свежей зеленью.", 5, 10, []int{256, 18, 16, 10},
-		[]part{{"Яйца", "шт.", 2, 5, ""}, {"Молоко", "мл", 50, 3, ""}, {"Шпинат", "г", 30, 2, ""}, {"Томаты", "г", 80, 2, ""}}, []string{"Плита", "Духовка"},
-		[]string{"Промойте овощи и шпинат. Нарежьте томаты небольшими дольками.", "Взбейте яйца с молоком. Добавьте шпинат и томаты.", "На плите готовьте в антипригарной сковороде под крышкой на слабом огне до полного схватывания. В духовке запекайте в форме при 180 °C около 15–20 минут до готовности."}},
-	{1, "Сырники с черникой", "Творожные сырники с прохладной сметаной и ягодами.", 10, 15, []int{342, 26, 14, 28},
-		[]part{{"Творог", "г", 150, 5, ""}, {"Яйца", "шт.", 1, 3, ""}, {"Мука", "г", 30, 3, ""}, {"Черника", "г", 25, 1, ""}, {"Сметана", "г", 30, 0, ""}}, []string{"Плита"},
-		[]string{"Разомните творог вилкой. Добавьте яйцо и муку и перемешайте.", "Влажными руками сформируйте небольшие плоские сырники.", "На антипригарной сковороде обжарьте с двух сторон на умеренном огне. Доведите под крышкой до готовности. Подайте с вымытыми ягодами и по желанию со сметаной."}},
-	{2, "Пенне с грибами", "Паста в сливочном соусе с обжаренными шампиньонами.", 5, 15, []int{460, 16, 16, 63},
-		[]part{{"Пенне", "г", 90, 5, ""}, {"Шампиньоны", "г", 100, 3, ""}, {"Сливки", "мл", 60, 3, ""}}, []string{"Плита"},
-		[]string{"Отварите пенне в воде по инструкции на упаковке. Слейте воду.", "Очистите и нарежьте грибы. Обжарьте на сухой сковороде до испарения влаги и подрумянивания.", "Влейте сливки и прогрейте до лёгкого загустения. Перемешайте с пенне."}},
-	{3, "Салат с фетой", "Хрустящие огурцы, спелые томаты и солоноватая фета.", 10, 0, []int{184, 8, 12, 11},
-		[]part{{"Огурцы", "г", 100, 3, ""}, {"Томаты", "г", 120, 3, ""}, {"Фета", "г", 50, 5, ""}}, nil,
-		[]string{"Вымойте и обсушите овощи.", "Нарежьте огурцы и томаты крупными кусочками и переложите в миску.", "Раскрошите фету сверху и аккуратно перемешайте перед подачей."}},
-}
+//go:embed catalog.json
+var published []byte
+var menu = func() []recipe {
+	var recipes []recipe
+	if err := json.Unmarshal(published, &recipes); err != nil {
+		panic(err)
+	}
+	return recipes
+}()
 
 type stock struct {
 	Canonical, Unit string
@@ -65,7 +50,7 @@ type result struct {
 
 func match(d recipe, q request) result {
 	d.Parts = slices.Clone(d.Parts)
-	if q.Cream && d.ID == 0 {
+	if q.Cream && d.ID == 0 && len(d.Steps) > 1 && len(d.Parts) > 1 && d.Parts[1].Name == "Молоко" {
 		d.Steps = slices.Clone(d.Steps)
 		d.Steps[1] = "Взбейте яйца со сливками. Добавьте шпинат и томаты."
 		d.Parts[1].Name = "Сливки"
@@ -118,6 +103,9 @@ func match(d recipe, q request) result {
 		if q.Equipment == nil {
 			out.ToolNote = "Техника не проверена"
 			out.rank = max(3, out.rank)
+		} else if d.ToolMode == "all" && slices.ContainsFunc(d.Tools, func(t string) bool { return !slices.Contains(q.Equipment, t) }) {
+			out.ToolNote = "Нужна вся указанная техника"
+			out.rank = 5
 		} else if !slices.ContainsFunc(d.Tools, func(t string) bool { return slices.Contains(q.Equipment, t) }) {
 			out.ToolNote = "Нет подходящей техники"
 			out.rank = 5
@@ -131,15 +119,25 @@ func match(d recipe, q request) result {
 	}
 	return out
 }
+func visible(now time.Time) []recipe {
+	today := now.UTC().Format(time.DateOnly)
+	items := make([]recipe, 0, len(menu))
+	for _, d := range menu {
+		if d.Until == "" || d.Until >= today {
+			items = append(items, d)
+		}
+	}
+	return items
+}
 func registerRecipes(r chi.Router) {
 	send := func(w http.ResponseWriter, x any) {
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(x)
 	}
 	r.Get("/equipment", func(w http.ResponseWriter, r *http.Request) { send(w, devices) })
-	r.Get("/recipes", func(w http.ResponseWriter, r *http.Request) { send(w, menu) })
+	r.Get("/recipes", func(w http.ResponseWriter, r *http.Request) { send(w, visible(time.Now())) })
 	r.Get("/recipes/{id}", func(w http.ResponseWriter, r *http.Request) {
-		for _, d := range menu {
+		for _, d := range visible(time.Now()) {
 			if fmt.Sprint(d.ID) == chi.URLParam(r, "id") {
 				send(w, d)
 				return
@@ -153,8 +151,8 @@ func registerRecipes(r chi.Router) {
 			http.Error(w, "Проверьте порции", 422)
 			return
 		}
-		var list []result
-		for _, d := range menu {
+		list := make([]result, 0, len(menu))
+		for _, d := range visible(time.Now()) {
 			list = append(list, match(d, q))
 		}
 		sort.SliceStable(list, func(i, j int) bool {

@@ -1,6 +1,9 @@
 package main
 
-import "testing"
+import (
+	"testing"
+	"time"
+)
 
 func TestMatch(t *testing.T) {
 	n := 1.
@@ -46,5 +49,25 @@ func TestReplacementIsLocal(t *testing.T) {
 	r := match(menu[0], request{Servings: 2, Cream: true})
 	if r.Parts[1].Name != "Сливки" || r.Parts[1].Amount != 100 || r.Nutrition != nil || menu[0].Parts[1].Name != "Молоко" {
 		t.Fatal("invalid substitution")
+	}
+}
+
+func TestAllEquipment(t *testing.T) {
+	q := request{Servings: 1, Equipment: []string{"Плита"}}
+	if match(menu[5], q).rank != 5 {
+		t.Fatal("blender required")
+	}
+	q.Equipment = append(q.Equipment, "Блендер")
+	if match(menu[5], q).rank == 5 {
+		t.Fatal("all tools available")
+	}
+}
+
+func TestExpiredRights(t *testing.T) {
+	original := menu
+	defer func() { menu = original }()
+	menu = []recipe{{Until: "2026-06-03"}, {Until: "2026-06-04"}, {}}
+	if got := visible(time.Date(2026, 6, 4, 1, 0, 0, 0, time.UTC)); len(got) != 2 {
+		t.Fatal(got)
 	}
 }

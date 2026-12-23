@@ -1,0 +1,1 @@
+-- Keep ingredients referenced by existing pantry lots.

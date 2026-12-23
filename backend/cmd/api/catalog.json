@@ -1,0 +1,708 @@
+[
+  {
+    "ID": 0,
+    "Title": "Омлет со шпинатом и томатами",
+    "Description": "Нежный омлет с сочными томатами и свежей зеленью.",
+    "Prep": 5,
+    "Cook": 10,
+    "Nutrition": [
+      256,
+      18,
+      16,
+      10
+    ],
+    "Parts": [
+      {
+        "Name": "Яйца",
+        "Unit": "шт.",
+        "Amount": 2,
+        "Weight": 5,
+        "Note": ""
+      },
+      {
+        "Name": "Молоко",
+        "Unit": "мл",
+        "Amount": 50,
+        "Weight": 3,
+        "Note": ""
+      },
+      {
+        "Name": "Шпинат",
+        "Unit": "г",
+        "Amount": 30,
+        "Weight": 2,
+        "Note": ""
+      },
+      {
+        "Name": "Томаты",
+        "Unit": "г",
+        "Amount": 80,
+        "Weight": 2,
+        "Note": ""
+      }
+    ],
+    "Tools": [
+      "Плита",
+      "Духовка"
+    ],
+    "Steps": [
+      "Промойте овощи и шпинат. Нарежьте томаты небольшими дольками.",
+      "Взбейте яйца с молоком. Добавьте шпинат и томаты.",
+      "На плите готовьте в антипригарной сковороде под крышкой на слабом огне до полного схватывания. В духовке запекайте в форме при 180 °C около 15–20 минут до готовности."
+    ],
+    "ToolMode": "any",
+    "Image": "food.png",
+    "Source": "FoodRadar",
+    "URL": "https://github.com/Fedorovgood7/FoodRadar/blob/main/backend/data/originals.json",
+    "NutritionSource": "FoodRadar · демонстрационная оценка на порцию",
+    "Quality": "Проверены состав и шаги",
+    "Tile": 0,
+    "Grid": 2
+  },
+  {
+    "ID": 1,
+    "Title": "Сырники с черникой",
+    "Description": "Творожные сырники с прохладной сметаной и ягодами.",
+    "Prep": 10,
+    "Cook": 15,
+    "Nutrition": [
+      342,
+      26,
+      14,
+      28
+    ],
+    "Parts": [
+      {
+        "Name": "Творог",
+        "Unit": "г",
+        "Amount": 150,
+        "Weight": 5,
+        "Note": ""
+      },
+      {
+        "Name": "Яйца",
+        "Unit": "шт.",
+        "Amount": 1,
+        "Weight": 3,
+        "Note": ""
+      },
+      {
+        "Name": "Мука",
+        "Unit": "г",
+        "Amount": 30,
+        "Weight": 3,
+        "Note": ""
+      },
+      {
+        "Name": "Черника",
+        "Unit": "г",
+        "Amount": 25,
+        "Weight": 1,
+        "Note": ""
+      },
+      {
+        "Name": "Сметана",
+        "Unit": "г",
+        "Amount": 30,
+        "Weight": 0,
+        "Note": ""
+      }
+    ],
+    "Tools": [
+      "Плита"
+    ],
+    "Steps": [
+      "Разомните творог вилкой. Добавьте яйцо и муку и перемешайте.",
+      "Влажными руками сформируйте небольшие плоские сырники.",
+      "На антипригарной сковороде обжарьте с двух сторон на умеренном огне. Доведите под крышкой до готовности. Подайте с вымытыми ягодами и по желанию со сметаной."
+    ],
+    "ToolMode": "all",
+    "Image": "food.png",
+    "Source": "FoodRadar",
+    "URL": "https://github.com/Fedorovgood7/FoodRadar/blob/main/backend/data/originals.json",
+    "NutritionSource": "FoodRadar · демонстрационная оценка на порцию",
+    "Quality": "Проверены состав и шаги",
+    "Tile": 1,
+    "Grid": 2
+  },
+  {
+    "ID": 2,
+    "Title": "Пенне с грибами",
+    "Description": "Паста в сливочном соусе с обжаренными шампиньонами.",
+    "Prep": 5,
+    "Cook": 15,
+    "Nutrition": [
+      460,
+      16,
+      16,
+      63
+    ],
+    "Parts": [
+      {
+        "Name": "Пенне",
+        "Unit": "г",
+        "Amount": 90,
+        "Weight": 5,
+        "Note": ""
+      },
+      {
+        "Name": "Шампиньоны",
+        "Unit": "г",
+        "Amount": 100,
+        "Weight": 3,
+        "Note": ""
+      },
+      {
+        "Name": "Сливки",
+        "Unit": "мл",
+        "Amount": 60,
+        "Weight": 3,
+        "Note": ""
+      }
+    ],
+    "Tools": [
+      "Плита"
+    ],
+    "Steps": [
+      "Отварите пенне в воде по инструкции на упаковке. Слейте воду.",
+      "Очистите и нарежьте грибы. Обжарьте на сухой сковороде до испарения влаги и подрумянивания.",
+      "Влейте сливки и прогрейте до лёгкого загустения. Перемешайте с пенне."
+    ],
+    "ToolMode": "all",
+    "Image": "food.png",
+    "Source": "FoodRadar",
+    "URL": "https://github.com/Fedorovgood7/FoodRadar/blob/main/backend/data/originals.json",
+    "NutritionSource": "FoodRadar · демонстрационная оценка на порцию",
+    "Quality": "Проверены состав и шаги",
+    "Tile": 2,
+    "Grid": 2
+  },
+  {
+    "ID": 3,
+    "Title": "Салат с фетой",
+    "Description": "Хрустящие огурцы, спелые томаты и солоноватая фета.",
+    "Prep": 10,
+    "Cook": 0,
+    "Nutrition": [
+      184,
+      8,
+      12,
+      11
+    ],
+    "Parts": [
+      {
+        "Name": "Огурцы",
+        "Unit": "г",
+        "Amount": 100,
+        "Weight": 3,
+        "Note": ""
+      },
+      {
+        "Name": "Томаты",
+        "Unit": "г",
+        "Amount": 120,
+        "Weight": 3,
+        "Note": ""
+      },
+      {
+        "Name": "Фета",
+        "Unit": "г",
+        "Amount": 50,
+        "Weight": 5,
+        "Note": ""
+      }
+    ],
+    "Tools": [],
+    "Steps": [
+      "Вымойте и обсушите овощи.",
+      "Нарежьте огурцы и томаты крупными кусочками и переложите в миску.",
+      "Раскрошите фету сверху и аккуратно перемешайте перед подачей."
+    ],
+    "ToolMode": "all",
+    "Image": "food.png",
+    "Source": "FoodRadar",
+    "URL": "https://github.com/Fedorovgood7/FoodRadar/blob/main/backend/data/originals.json",
+    "NutritionSource": "FoodRadar · демонстрационная оценка на порцию",
+    "Quality": "Проверены состав и шаги",
+    "Tile": 3,
+    "Grid": 2
+  },
+  {
+    "ID": 4,
+    "Title": "Банановая овсянка",
+    "Description": "Тёплая каша на молоке с кусочками спелого банана.",
+    "Prep": 3,
+    "Cook": 8,
+    "Nutrition": null,
+    "Parts": [
+      {
+        "Name": "Овсяные хлопья",
+        "Unit": "г",
+        "Amount": 50,
+        "Weight": 5,
+        "Note": ""
+      },
+      {
+        "Name": "Молоко",
+        "Unit": "мл",
+        "Amount": 200,
+        "Weight": 3,
+        "Note": ""
+      },
+      {
+        "Name": "Банан",
+        "Unit": "г",
+        "Amount": 80,
+        "Weight": 2,
+        "Note": ""
+      }
+    ],
+    "Tools": [
+      "Плита"
+    ],
+    "Steps": [
+      "Нагрейте молоко в небольшом сотейнике.",
+      "Всыпьте хлопья и варите на слабом огне, помешивая, до мягкости по инструкции на упаковке.",
+      "Половину очищенного банана разомните в каше, остальные ломтики выложите сверху."
+    ],
+    "ToolMode": "all",
+    "Image": "harvest.png",
+    "Source": "FoodRadar",
+    "URL": "https://github.com/Fedorovgood7/FoodRadar/blob/main/backend/data/originals.json",
+    "NutritionSource": "Нет данных",
+    "Quality": "Проверены состав и шаги · КБЖУ не указаны",
+    "Tile": 0,
+    "Grid": 3
+  },
+  {
+    "ID": 5,
+    "Title": "Морковный крем-суп",
+    "Description": "Сливки смягчают вкус густого супа из моркови и картофеля.",
+    "Prep": 10,
+    "Cook": 25,
+    "Nutrition": null,
+    "Parts": [
+      {
+        "Name": "Морковь",
+        "Unit": "г",
+        "Amount": 200,
+        "Weight": 5,
+        "Note": ""
+      },
+      {
+        "Name": "Картофель",
+        "Unit": "г",
+        "Amount": 80,
+        "Weight": 3,
+        "Note": ""
+      },
+      {
+        "Name": "Лук",
+        "Unit": "г",
+        "Amount": 30,
+        "Weight": 2,
+        "Note": ""
+      },
+      {
+        "Name": "Вода",
+        "Unit": "мл",
+        "Amount": 250,
+        "Weight": 3,
+        "Note": ""
+      },
+      {
+        "Name": "Сливки",
+        "Unit": "мл",
+        "Amount": 40,
+        "Weight": 2,
+        "Note": ""
+      }
+    ],
+    "Tools": [
+      "Плита",
+      "Блендер"
+    ],
+    "Steps": [
+      "Очистите овощи и нарежьте мелкими кубиками.",
+      "Залейте водой и варите под крышкой до полной мягкости.",
+      "Снимите с огня и измельчите погружным блендером. Добавьте сливки и прогрейте."
+    ],
+    "ToolMode": "all",
+    "Image": "harvest.png",
+    "Source": "FoodRadar",
+    "URL": "https://github.com/Fedorovgood7/FoodRadar/blob/main/backend/data/originals.json",
+    "NutritionSource": "Нет данных",
+    "Quality": "Проверены состав и шаги · КБЖУ не указаны",
+    "Tile": 1,
+    "Grid": 3
+  },
+  {
+    "ID": 6,
+    "Title": "Картофель с фетой в духовке",
+    "Description": "Печёный картофель с солоноватой начинкой и томатами.",
+    "Prep": 8,
+    "Cook": 45,
+    "Nutrition": null,
+    "Parts": [
+      {
+        "Name": "Картофель",
+        "Unit": "г",
+        "Amount": 300,
+        "Weight": 5,
+        "Note": ""
+      },
+      {
+        "Name": "Фета",
+        "Unit": "г",
+        "Amount": 60,
+        "Weight": 3,
+        "Note": ""
+      },
+      {
+        "Name": "Томаты",
+        "Unit": "г",
+        "Amount": 80,
+        "Weight": 2,
+        "Note": ""
+      }
+    ],
+    "Tools": [
+      "Духовка"
+    ],
+    "Steps": [
+      "Вымойте картофель и разрежьте вдоль пополам.",
+      "Запекайте срезом вверх при 200 °C до мягкости, около 40 минут.",
+      "Слегка разомните середину, добавьте нарезанные томаты и раскрошенную фету. Верните в духовку на 5 минут."
+    ],
+    "ToolMode": "all",
+    "Image": "harvest.png",
+    "Source": "FoodRadar",
+    "URL": "https://github.com/Fedorovgood7/FoodRadar/blob/main/backend/data/originals.json",
+    "NutritionSource": "Нет данных",
+    "Quality": "Проверены состав и шаги · КБЖУ не указаны",
+    "Tile": 2,
+    "Grid": 3
+  },
+  {
+    "ID": 7,
+    "Title": "Черничный смузи",
+    "Description": "Густой холодный напиток из ягод, банана и молока.",
+    "Prep": 5,
+    "Cook": 0,
+    "Nutrition": null,
+    "Parts": [
+      {
+        "Name": "Черника",
+        "Unit": "г",
+        "Amount": 100,
+        "Weight": 5,
+        "Note": ""
+      },
+      {
+        "Name": "Банан",
+        "Unit": "г",
+        "Amount": 100,
+        "Weight": 3,
+        "Note": ""
+      },
+      {
+        "Name": "Молоко",
+        "Unit": "мл",
+        "Amount": 150,
+        "Weight": 3,
+        "Note": ""
+      }
+    ],
+    "Tools": [
+      "Блендер"
+    ],
+    "Steps": [
+      "Промойте свежую чернику и обсушите её.",
+      "Очистите банан, разломите и положите в чашу вместе с ягодами.",
+      "Влейте холодное молоко, взбейте до однородности и перелейте в стакан."
+    ],
+    "ToolMode": "all",
+    "Image": "harvest.png",
+    "Source": "FoodRadar",
+    "URL": "https://github.com/Fedorovgood7/FoodRadar/blob/main/backend/data/originals.json",
+    "NutritionSource": "Нет данных",
+    "Quality": "Проверены состав и шаги · КБЖУ не указаны",
+    "Tile": 3,
+    "Grid": 3
+  },
+  {
+    "ID": 8,
+    "Title": "Гречка с шампиньонами",
+    "Description": "Рассыпчатая гречка с подрумяненным луком и грибами.",
+    "Prep": 10,
+    "Cook": 25,
+    "Nutrition": null,
+    "Parts": [
+      {
+        "Name": "Гречка",
+        "Unit": "г",
+        "Amount": 80,
+        "Weight": 5,
+        "Note": ""
+      },
+      {
+        "Name": "Шампиньоны",
+        "Unit": "г",
+        "Amount": 120,
+        "Weight": 3,
+        "Note": ""
+      },
+      {
+        "Name": "Лук",
+        "Unit": "г",
+        "Amount": 40,
+        "Weight": 2,
+        "Note": ""
+      },
+      {
+        "Name": "Вода",
+        "Unit": "мл",
+        "Amount": 180,
+        "Weight": 3,
+        "Note": ""
+      },
+      {
+        "Name": "Растительное масло",
+        "Unit": "мл",
+        "Amount": 10,
+        "Weight": 2,
+        "Note": ""
+      }
+    ],
+    "Tools": [
+      "Плита"
+    ],
+    "Steps": [
+      "Промойте крупу. Очистите лук и грибы, нарежьте ломтиками.",
+      "В глубокой сковороде обжарьте лук и грибы на масле до испарения влаги.",
+      "Добавьте гречку и воду. После закипания убавьте огонь и готовьте под крышкой до мягкости крупы."
+    ],
+    "ToolMode": "all",
+    "Image": "harvest.png",
+    "Source": "FoodRadar",
+    "URL": "https://github.com/Fedorovgood7/FoodRadar/blob/main/backend/data/originals.json",
+    "NutritionSource": "Нет данных",
+    "Quality": "Проверены состав и шаги · КБЖУ не указаны",
+    "Tile": 4,
+    "Grid": 3
+  },
+  {
+    "ID": 9,
+    "Title": "Тонкие блины со сметаной",
+    "Description": "Небольшая стопка домашних блинов на молоке.",
+    "Prep": 10,
+    "Cook": 15,
+    "Nutrition": null,
+    "Parts": [
+      {
+        "Name": "Мука",
+        "Unit": "г",
+        "Amount": 70,
+        "Weight": 5,
+        "Note": ""
+      },
+      {
+        "Name": "Яйца",
+        "Unit": "шт.",
+        "Amount": 1,
+        "Weight": 3,
+        "Note": ""
+      },
+      {
+        "Name": "Молоко",
+        "Unit": "мл",
+        "Amount": 150,
+        "Weight": 3,
+        "Note": ""
+      },
+      {
+        "Name": "Растительное масло",
+        "Unit": "мл",
+        "Amount": 10,
+        "Weight": 2,
+        "Note": ""
+      },
+      {
+        "Name": "Сметана",
+        "Unit": "г",
+        "Amount": 30,
+        "Weight": 0,
+        "Note": ""
+      }
+    ],
+    "Tools": [
+      "Плита"
+    ],
+    "Steps": [
+      "Взбейте яйцо с половиной молока. Постепенно вмешайте муку.",
+      "Разведите тесто оставшимся молоком и добавьте масло.",
+      "Наливайте тесто тонким слоем на горячую антипригарную сковороду. Обжарьте каждый блин с обеих сторон до готовности. Подавайте со сметаной по желанию."
+    ],
+    "ToolMode": "all",
+    "Image": "harvest.png",
+    "Source": "FoodRadar",
+    "URL": "https://github.com/Fedorovgood7/FoodRadar/blob/main/backend/data/originals.json",
+    "NutritionSource": "Нет данных",
+    "Quality": "Проверены состав и шаги · КБЖУ не указаны",
+    "Tile": 5,
+    "Grid": 3
+  },
+  {
+    "ID": 10,
+    "Title": "Томатный суп с луком",
+    "Description": "Лёгкий суп из спелых помидоров с мягкими кусочками лука.",
+    "Prep": 8,
+    "Cook": 20,
+    "Nutrition": null,
+    "Parts": [
+      {
+        "Name": "Томаты",
+        "Unit": "г",
+        "Amount": 350,
+        "Weight": 5,
+        "Note": ""
+      },
+      {
+        "Name": "Лук",
+        "Unit": "г",
+        "Amount": 50,
+        "Weight": 3,
+        "Note": ""
+      },
+      {
+        "Name": "Растительное масло",
+        "Unit": "мл",
+        "Amount": 10,
+        "Weight": 2,
+        "Note": ""
+      },
+      {
+        "Name": "Вода",
+        "Unit": "мл",
+        "Amount": 100,
+        "Weight": 3,
+        "Note": ""
+      }
+    ],
+    "Tools": [
+      "Плита"
+    ],
+    "Steps": [
+      "Нарежьте очищенный лук и вымытые помидоры мелкими кубиками.",
+      "Прогрейте лук в масле в кастрюле до прозрачности. Добавьте томаты и тушите 10 минут.",
+      "Влейте воду, доведите до кипения и варите ещё 7 минут. Разомните мягкие томаты ложкой."
+    ],
+    "ToolMode": "all",
+    "Image": "harvest.png",
+    "Source": "FoodRadar",
+    "URL": "https://github.com/Fedorovgood7/FoodRadar/blob/main/backend/data/originals.json",
+    "NutritionSource": "Нет данных",
+    "Quality": "Проверены состав и шаги · КБЖУ не указаны",
+    "Tile": 6,
+    "Grid": 3
+  },
+  {
+    "ID": 11,
+    "Title": "Творог с бананом и черникой",
+    "Description": "Холодный завтрак с ягодами без кухонной техники.",
+    "Prep": 5,
+    "Cook": 0,
+    "Nutrition": null,
+    "Parts": [
+      {
+        "Name": "Творог",
+        "Unit": "г",
+        "Amount": 150,
+        "Weight": 5,
+        "Note": ""
+      },
+      {
+        "Name": "Банан",
+        "Unit": "г",
+        "Amount": 70,
+        "Weight": 3,
+        "Note": ""
+      },
+      {
+        "Name": "Черника",
+        "Unit": "г",
+        "Amount": 50,
+        "Weight": 2,
+        "Note": ""
+      },
+      {
+        "Name": "Сметана",
+        "Unit": "г",
+        "Amount": 20,
+        "Weight": 0,
+        "Note": ""
+      }
+    ],
+    "Tools": [],
+    "Steps": [
+      "Промойте свежие ягоды и обсушите их.",
+      "Разомните творог вилкой и по желанию добавьте сметану.",
+      "Очистите и нарежьте банан. Выложите фрукты и ягоды поверх творога."
+    ],
+    "ToolMode": "all",
+    "Image": "harvest.png",
+    "Source": "FoodRadar",
+    "URL": "https://github.com/Fedorovgood7/FoodRadar/blob/main/backend/data/originals.json",
+    "NutritionSource": "Нет данных",
+    "Quality": "Проверены состав и шаги · КБЖУ не указаны",
+    "Tile": 7,
+    "Grid": 3
+  },
+  {
+    "ID": 12,
+    "Title": "Лодочки из кабачка с фетой",
+    "Description": "Запечённые половинки кабачка с начинкой из сыра и томатов.",
+    "Prep": 10,
+    "Cook": 25,
+    "Nutrition": null,
+    "Parts": [
+      {
+        "Name": "Кабачок",
+        "Unit": "г",
+        "Amount": 300,
+        "Weight": 5,
+        "Note": ""
+      },
+      {
+        "Name": "Фета",
+        "Unit": "г",
+        "Amount": 70,
+        "Weight": 3,
+        "Note": ""
+      },
+      {
+        "Name": "Томаты",
+        "Unit": "г",
+        "Amount": 100,
+        "Weight": 2,
+        "Note": ""
+      }
+    ],
+    "Tools": [
+      "Духовка"
+    ],
+    "Steps": [
+      "Разрежьте вымытый кабачок вдоль. Ложкой выньте часть мякоти.",
+      "Мелко нарежьте мякоть и томаты. Смешайте с раскрошенной фетой и наполните половинки.",
+      "Запекайте при 190 °C примерно 25 минут до мягкости кабачка."
+    ],
+    "ToolMode": "all",
+    "Image": "harvest.png",
+    "Source": "FoodRadar",
+    "URL": "https://github.com/Fedorovgood7/FoodRadar/blob/main/backend/data/originals.json",
+    "NutritionSource": "Нет данных",
+    "Quality": "Проверены состав и шаги · КБЖУ не указаны",
+    "Tile": 8,
+    "Grid": 3
+  }
+]

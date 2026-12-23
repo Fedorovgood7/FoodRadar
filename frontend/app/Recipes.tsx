@@ -2,6 +2,14 @@
 import { useEffect, useState } from "react";
 import { api, type Lot, type Product } from "./Kitchen";
 type Dish = {
+  Image: string;
+  Grid: number;
+  Tile: number;
+  Source: string;
+  URL: string;
+  Quality: string;
+  NutritionSource: string;
+  ToolMode: string;
   ID: number;
   Title: string;
   Description: string;
@@ -39,8 +47,13 @@ function picture(d: Dish) {
       role="img"
       aria-label={d.Title}
       style={{
+        backgroundImage: "url(/" + d.Image + ")",
+        backgroundSize: d.Grid * 100 + "% " + d.Grid * 100 + "%",
         backgroundPosition:
-          (d.ID % 2) * 100 + "% " + (d.ID > 1 ? 100 : 0) + "%",
+          ((d.Tile % d.Grid) * 100) / Math.max(1, d.Grid - 1) +
+          "% " +
+          (Math.floor(d.Tile / d.Grid) * 100) / Math.max(1, d.Grid - 1) +
+          "%",
       }}
     />
   );
@@ -268,7 +281,9 @@ export default function Recipes({
                     {d.Prep + d.Cook} мин ·{" "}
                     {d.Nutrition
                       ? d.Nutrition[0] + " ккал на порцию"
-                      : "со сливками"}
+                      : d.ID === 0 && cream
+                        ? "со сливками"
+                        : "КБЖУ неизвестны"}
                   </small>
                   <p>
                     {d.Parts.filter((p) => p.Weight && p.Note !== "Есть")
@@ -314,13 +329,18 @@ export default function Recipes({
                   Подготовка {dish.Prep} мин · Готовка {dish.Cook} мин
                 </b>
                 <p>
-                  {dish.Tools?.join(" или ") || "Без техники"}{" "}
+                  {dish.Tools?.join(
+                    dish.ToolMode === "all" ? " и " : " или ",
+                  ) || "Без техники"}{" "}
                   {dish.ToolNote && "· " + dish.ToolNote}
                 </p>
-                <small>На порцию · оценка FoodRadar</small>
+                <small>
+                  На порцию ·{" "}
+                  {dish.Nutrition ? dish.NutritionSource : dish.Source}
+                </small>
                 <strong>
                   {!dish.Nutrition
-                    ? "КБЖУ для замены неизвестны"
+                    ? "КБЖУ неизвестны"
                     : dish.Nutrition.map(
                         (v, i) =>
                           ["", "Б ", "Ж ", "У "][i] + v + (i ? " г" : " ккал"),
@@ -337,7 +357,9 @@ export default function Recipes({
                             (dish.ID === 0 && cream ? " со сливками" : ""),
                           quantity: 1,
                           unit: "порц.",
-                          source: "FoodRadar · оценка",
+                          source: dish.Nutrition
+                            ? dish.NutritionSource
+                            : dish.Source,
                           nutrients: dish.Nutrition || [null, null, null, null],
                         })
                       }
@@ -410,8 +432,16 @@ export default function Recipes({
                   </p>
                 ))}
                 <small>
-                  Авторский рецепт FoodRadar · тестовая версия. Пищевая ценность
-                  ориентировочная.
+                  Источник ·{" "}
+                  <a
+                    href={dish.URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline"
+                  >
+                    {dish.Source}
+                  </a>{" "}
+                  · {dish.Quality}
                 </small>
               </section>
             </div>
