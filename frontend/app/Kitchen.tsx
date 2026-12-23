@@ -1,4 +1,7 @@
 "use client";
+import { Diary, type Meal } from "./Diary";
+import { Shopping } from "./Shopping";
+import { Barcode } from "./Barcode";
 import Recipes from "./Recipes";
 import { useState, useEffect, FormEvent } from "react";
 
@@ -56,6 +59,13 @@ export default function Kitchen({
     [filter, select] = useState(0);
   const [link, setLink] = useState(0);
   const [measure, setMeasure] = useState("г");
+  const [meal, setMeal] = useState<Meal | null>(null),
+    [recipe, setRecipe] = useState<{
+      id: number;
+      servings: number;
+      cream: boolean;
+    } | null>(null),
+    [scanned, scan] = useState("");
   const [ready, setReady] = useState(false);
   function go(s: string) {
     show(s);
@@ -81,6 +91,7 @@ export default function Kitchen({
       .finally(() => setReady(true));
   }, []);
   function openLot(l: Lot | null = null, id = 0) {
+    scan("");
     edit(l);
     setLink(0);
     setMeasure("г");
@@ -210,6 +221,21 @@ export default function Kitchen({
           >
             Рецепты
           </button>
+          {["shopping", "diary"].map((s, i) => (
+            <button
+              key={s}
+              className={screen === s ? "green" : ""}
+              disabled={!ready}
+              onClick={() => {
+                setMeal(null);
+                setRecipe(null);
+                choose(0);
+                go(user ? s : "login");
+              }}
+            >
+              {i ? "Дневник" : "Покупки"}
+            </button>
+          ))}
           <button
             disabled={!ready}
             onClick={() => {
@@ -228,8 +254,22 @@ export default function Kitchen({
           </p>
         )}
         <fieldset disabled={busy}>
+          {user && screen === "shopping" && (
+            <Shopping catalog={catalog} lots={lots} recipe={recipe} />
+          )}
+          {user && screen === "diary" && (
+            <Diary timezone={user.timezone} catalog={catalog} initial={meal} />
+          )}
           {screen === "recipes" && (
             <Recipes
+              record={(m) => {
+                setMeal(m);
+                go("diary");
+              }}
+              shop={(id) => {
+                setRecipe(id);
+                go("shopping");
+              }}
               lots={lots}
               catalog={catalog}
               equipment={user?.equipment ?? null}
@@ -295,6 +335,13 @@ export default function Kitchen({
               </div>
               <div className="columns">
                 <section className="tint">
+                  <Barcode
+                    accept={(f) => {
+                      openLot(null, -1);
+                      scan(f.name);
+                      setMeasure("г");
+                    }}
+                  />
                   <h2>Использовать скорее</h2>
                   <button className="green" onClick={() => go("recipes")}>
                     Подобрать блюда →
@@ -358,7 +405,7 @@ export default function Kitchen({
                       name="custom"
                       required
                       maxLength={100}
-                      defaultValue={query}
+                      defaultValue={scanned || query}
                     />
                   </label>
                   <label>

@@ -23,6 +23,9 @@ type Dish = {
   Score: number | null;
 };
 type Props = {
+  record: (m: import("./Diary").Meal) => void;
+  shop: (selection: { id: number; servings: number; cream: boolean }) => void;
+
   lots: Lot[];
   catalog: Product[];
   equipment: string[] | null;
@@ -43,6 +46,8 @@ function picture(d: Dish) {
   );
 }
 export default function Recipes({
+  record,
+  shop,
   lots,
   catalog,
   equipment,
@@ -321,6 +326,37 @@ export default function Recipes({
                           ["", "Б ", "Ж ", "У "][i] + v + (i ? " г" : " ккал"),
                       ).join(" · ")}
                 </strong>
+                {signed && (
+                  <div className="inlineForm">
+                    <button
+                      className="green"
+                      onClick={() =>
+                        record({
+                          name:
+                            dish.Title +
+                            (dish.ID === 0 && cream ? " со сливками" : ""),
+                          quantity: 1,
+                          unit: "порц.",
+                          source: "FoodRadar · оценка",
+                          nutrients: dish.Nutrition || [null, null, null, null],
+                        })
+                      }
+                    >
+                      В дневник
+                    </button>
+                    <button
+                      onClick={() =>
+                        shop({
+                          id: dish.ID,
+                          servings: portions,
+                          cream: dish.ID === 0 && cream,
+                        })
+                      }
+                    >
+                      Что докупить?
+                    </button>
+                  </div>
+                )}
               </div>
             </section>
             <div className="columns">
