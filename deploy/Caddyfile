@@ -1,0 +1,21 @@
+{$DOMAIN} {
+ encode zstd gzip
+ header {
+  Strict-Transport-Security "max-age=31536000"
+  X-Content-Type-Options nosniff
+  X-Frame-Options DENY
+  Referrer-Policy strict-origin-when-cross-origin
+  -Server
+ }
+ request_body {
+  max_size 1MB
+ }
+ handle /api/v1/* {
+  reverse_proxy api:8080 {
+   header_up X-FoodRadar-IP {remote_host}
+  }
+ }
+ handle {
+  reverse_proxy web:3000
+ }
+}

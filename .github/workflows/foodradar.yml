@@ -1,0 +1,88 @@
+name: FoodRadar
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy tested main to production
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+          cache-dependency-path: backend/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Verify approved catalog, Go and race tests
+        working-directory: backend
+        run: |
+          go mod verify
+          go vet ./...
+          go run ./cmd/recipe-ingest -check
+          go test -race ./...
+      - name: Frontend checks
+        working-directory: frontend
+        run: |
+          npm ci
+          npm audit --omit=dev --audit-level=high
+          node --test tests/nutrition.mjs
+          npx playwright install --with-deps chromium
+      - name: Validate release and start isolated stack
+        run: |
+          bash -n deploy/release.sh
+          echo "POSTGRES_PASSWORD=$(openssl rand -hex 32)" > .env
+          APP_PASSWORD=$(openssl rand -hex 32) DOMAIN=example.org docker compose -f compose.yaml -f deploy/production.yaml config -q
+          docker run --rm -e DOMAIN=example.org -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile
+          docker compose up -d --build
+          curl --retry 12 --retry-all-errors --retry-delay 3 -fsS http://127.0.0.1:3000/ >/dev/null
+      - name: API, database isolation and browser flows
+        run: |
+          sh scripts/smoke.sh
+          python3 scripts/accounts.py
+          python3 scripts/catalog.py
+          cd frontend
+          npx playwright test
+      - if: always()
+        run: docker compose down -v || true
+  deploy:
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/main'
+    environment: production
+    concurrency: foodradar-production
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Send only the tested commit to the pinned host
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          PORT: ${{ secrets.DEPLOY_PORT }}
+          USERNAME: ${{ secrets.DEPLOY_USER }}
+          KEY: ${{ secrets.DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ "$HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ && "$USERNAME" =~ ^[a-z_][a-z0-9_-]*$ && "$PORT" =~ ^[0-9]+$ ]]
+          printf '%s\n' "$KEY" > "$RUNNER_TEMP/key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$RUNNER_TEMP/hosts"
+          trap 'rm -f "$RUNNER_TEMP/key" "$RUNNER_TEMP/hosts"' EXIT
+          release="foodradar/releases/$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git archive "$GITHUB_SHA" | ssh -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/hosts" -i "$RUNNER_TEMP/key" -p "$PORT" "$USERNAME@$HOST" "set -eu; umask 077; mkdir -p '$release'; cd '$release'; tar -xf -; bash deploy/release.sh"

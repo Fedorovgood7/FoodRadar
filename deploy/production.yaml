@@ -1,0 +1,39 @@
+services:
+  db:
+    ports: !reset []
+    restart: unless-stopped
+  api:
+    ports: !reset []
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://foodradar_app:${APP_PASSWORD:?APP_PASSWORD required}@db:5432/foodradar?sslmode=disable
+      COOKIE_SECURE: "true"
+      TRUST_EDGE: "true"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  web:
+    ports: !reset []
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 6s
+      retries: 8
+  edge:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      web: {condition: service_healthy}
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN required}
+    ports: ["80:80","443:443"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - caddy_config:/config
+volumes:
+  certificates:
+  caddy_config:
