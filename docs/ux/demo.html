@@ -1,0 +1,27 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FoodRadar · Подбор</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:980px;padding:5vw 4vw;background:#f7f6ef;color:#203b2b;font:16px/1.5 system-ui}header, label,aside{display:flex;align-items:center;justify-content:space-between;gap:8px}header{padding-bottom:18px;border-bottom:1px solid #ccd6c7}strong{font-size:23px;letter-spacing:-1px}h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.045em;line-height:1.1}main{display:grid;grid-template-columns: 1fr 1.3fr;gap:20px}section,article{padding:24px;border-radius:22px;background:white}article{background:#e1ecd8}h2{margin:0 0 16px;line-height:1.2}label,aside{padding:12px 0;border-top:1px solid #203b2b22;flex-wrap:wrap}select{font:inherit;border:1px solid #abc3a6;background:white;color:inherit;border-radius:10px;padding:8px;min-height:44px}small{color:#844509;background:#fff0d6;border-radius:12px;padding:4px 10px}summary{cursor:pointer;padding:12px 0;font-weight:600}#status{background:#245c40;color:white;padding:6px 12px;display:inline-block;border-radius:16px;font-size:14px}footer{margin-top:24px;color:#576555;font-size:14px}@media(max-width:720px){main{grid-template-columns:1fr}section,article{padding:18px}}
+</style>
+<header><strong>◉ FoodRadar</strong>Подбор блюд</header>
+<h1>Что приготовить сегодня?</h1>
+<main><section><h2>У меня дома</h2>
+<aside>Яйца <b>4 шт.</b></aside>
+<aside>Молоко · 100 мл <small>Срок до сегодня</small></aside>
+<label>Ещё молоко<select id="milk"><option value="?">Не знаю сколько</option><option value="0">Закончилось</option><option value="50">50 мл</option><option value="100">100 мл</option></select></label>
+<label>Плита<select id="stove"><option value="yes">Есть</option><option value="no">Нет</option><option value="?">Не указано</option></select></label>
+<label>Порции<select id="count"><option>1</option><option selected>2</option></select></label></section>
+<article><aside style="border:0;padding-top:0">Завтрак · 10 минут</aside><h2>Омлет на молоке</h2>
+<div aria-live="polite"><b id="status"></b><p id="reason"></p><aside id="needs"></aside></div>
+<details><summary>Как приготовить</summary>Взбейте яйца с молоком. Перелейте смесь на разогретую сковороду с антипригарным покрытием. Готовьте под крышкой на слабом огне до полного схватывания яиц.</details></article></main>
+<footer>Эскиз подбора · Данные для примера. Изменения не сохраняются.</footer>
+<script>
+function match(n,m,s){
+ const gap=100*n-100, unknown=gap>0&&m==='?', missing=unknown?0:Math.max(0,gap-Number(m||0))||0
+ const status=s==='no'?'Нужна техника':missing?'Не хватает важного продукта':s==='?'?'Проверьте технику':unknown?'Уточните количество':'Можно приготовить сейчас'
+ const reason=(s==='no'?'Для омлета нужна плита. ':s==='?'?'Укажите, есть ли плита. ':'')+(unknown?'В первой упаковке 100 мл. Есть ли ещё 100 мл во второй?':missing?'Не хватает '+missing+' мл молока. На одну порцию продуктов хватит.':'Продуктов хватает. Сначала используйте 100 мл молока со сроком до сегодня.')
+ return [status,reason,'Понадобится '+2*n+' шт. яиц и '+100*n+' мл молока']
+}
+const el=id=>document.getElementById(id)
+function update(){const values=match(+el('count').value,el('milk').value,el('stove').value);['status','reason','needs'].forEach((id,i)=>el(id).textContent=values[i])}
+document.addEventListener('change',update);update()
+</script></html>

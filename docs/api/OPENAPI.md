@@ -1,0 +1,36 @@
+# REST /api/v1 · проект контракта
+
+Черновик для последующей формализации в OpenAPI. JSON, ID строковые, даты YYYY-MM-DD. Гостю доступны вход, регистрация, справочники, публичные рецепты и подбор по временному набору. Остальное требует сессии. Владелец определяется сервером.
+
+| Метод и путь | Данные и результат |
+|---|---|
+| POST /auth/register, /auth/login, /auth/logout | email и пароль для первых двух, выход завершает сессию |
+| GET, DELETE /me · PATCH /me/preferences | профиль, удаление, изменение timezone |
+| GET /ingredients?query=… · GET /ingredients/categories | варианты с id, именем и единицами |
+| GET /equipment · GET, PUT /me/equipment | справочник, checked и ids |
+| GET /me/pantry · GET /me/pantry/alerts | партии и локальные статусы дат |
+| POST /me/pantry/lots · PATCH, DELETE /me/pantry/lots/{id} | партия как в примере ниже, версия для изменения |
+| GET /products/barcode/{code} · POST /me/pantry/from-product | кандидаты с источником → подтверждённый product_id и поля партии |
+| GET /recipes · GET /recipes/{id} | список с cursor и slug, полная версия со steps и nutrition |
+| GET /me/favorites · POST, DELETE /me/favorites/{recipeId} | избранное |
+| GET, POST /me/shopping-lists · PATCH, DELETE /me/shopping-lists/{id} | список, создание и управление по имени |
+| POST /me/shopping-lists/{id}/items · PATCH, DELETE /me/shopping-lists/{id}/items/{itemId} | ingredient_id, quantity, unit, checked |
+| GET /me/shopping-suggestions · POST /me/shopping-suggestions/{id}/promote | причина и дефицит → передать list_id, повтор возвращает прежний item_id |
+| POST /me/nutrition/entries · PATCH, DELETE /me/nutrition/entries/{id} | kind recipe/product/manual, source_id либо ручные значения, amount, unit, eaten_at |
+| PUT /me/nutrition/goals | effective_from, protein_g, fat_g, carbs_g, kcal? |
+| GET /me/nutrition/day?date=… · GET /me/nutrition/history?from=…&to=… | записи дня или дни периода включительно, суммы и прогресс |
+
+Для каждого показателя возвращать known_sum, complete, goal, remaining, excess. Если нет известных значений, сумма null. При неполных данных скрыть остаток и превышение. В истории различать дни без записей и нулевые значения.
+
+## POST /recipes/match
+
+Варианты входа — temporary с партиями и техникой либо pantry с сессией. Количество порций положительное. Пример гостевого запроса и фрагмент ответа для одного блюда.
+
+~~~json
+{"mode":"temporary","servings":2,"equipment":{"checked":true,"ids":["stove"]},"lots":[{"ingredient_id":"egg","precision":"exact","quantity":4,"unit":"pcs"},{"ingredient_id":"milk","precision":"exact","quantity":100,"unit":"ml"},{"ingredient_id":"milk","precision":"unknown","quantity":null,"unit":"ml"}]}
+~~~
+~~~json
+{"items":[{"id":"omelet","group":"check_quantity","score":null,"equipment":"ok","reasons":[{"ingredient_id":"milk","required":200,"confirmed":100,"unit":"ml","missing":null,"code":"unknown_quantity"}]}]}
+~~~
+
+Успех 200, создание 201, удаление 204. Ошибки вида {"code":"invalid_quantity","field":"quantity"}. 401 без сессии, 404 отсутствует или чужой объект, 409 устаревшая версия, 422 неверные поля, 429 лимит, 503 каталог недоступен. Пустой результат поиска товара — 200 с пустым массивом.

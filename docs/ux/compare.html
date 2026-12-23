@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf-8><title>FoodRadar · Макеты</title><style>body{font:16px system-ui;background:#e4e5de;margin:20px}button{font:inherit;padding:10px;border:none;border-radius:10px;cursor:pointer}button:focus,button.on{background:#24553e;color:white}div{display:flex;gap:24px;margin-top:18px}iframe{border:none;background:white;border-radius:18px;flex:none}b{margin-right:20px}</style>
+<b>FoodRadar · 1280 / 390 px</b>
+<button onclick="show(0)">Главная</button>
+<button onclick="show(1)">Кладовая</button>
+<button onclick="show(2)">Рецепт</button>
+<button onclick="show(3)">Дневник</button>
+<div><iframe width=1280 height=1000 title="Компьютер"></iframe><iframe width=390 height=844 title="Телефон"></iframe></div>
+<script>function show(n){document.querySelectorAll('button').forEach((b,i)=>b.className=i===n?'on':'');document.querySelectorAll('iframe').forEach(f=>f.src='index.html#'+['home','pantry','recipe0','diary'][n])}onresize=()=>document.querySelector('div').style.zoom=Math.min(1,(innerWidth-48)/1694);onresize();show(0)</script>
