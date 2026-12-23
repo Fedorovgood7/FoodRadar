@@ -99,3 +99,5 @@ go run ./cmd/recipe-ingest -check
 [Сценарий GitHub Actions](.github/workflows/foodradar.yml) проверяет push в main и pull request. Выкладка запускается отдельно вручную. [Подготовка сервера, секретов, резервных копий и отката](deploy/README.md).
 
 Для проверки запущенной локальной сборки из папки frontend выполните npm ci, npx playwright install chromium и npx playwright test. Переменная WEB_URL позволяет задать другой локальный порт. При установленном Google Chrome можно использовать PW_CHANNEL=chrome. Браузерные тесты создают временные аккаунты. Для проверки восстановления тестовой БД из корня выполните bash scripts/restore-check.sh.
+
+[Результаты нагрузочных проверок и методика](deploy/LOAD.md). Для локального запуска используйте `node scripts/load-local.mjs`.
