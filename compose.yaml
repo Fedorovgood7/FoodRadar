@@ -1,0 +1,43 @@
+name: foodradar
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: foodradar
+      POSTGRES_DB: foodradar
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Create .env}
+    volumes:
+      - data:/var/lib/postgresql/data
+    ports: ["127.0.0.1:55432:5432"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "foodradar"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+  migrate:
+    image: migrate/migrate:v4.17.0
+    depends_on:
+      db: {condition: service_healthy}
+    volumes: ["./backend/migrations:/migrations:ro"]
+    command: ["-path", "/migrations", "-database", &dsn "postgres://foodradar:${POSTGRES_PASSWORD}@db:5432/foodradar?sslmode=disable", "up"]
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: *dsn
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    ports: ["127.0.0.1:8080:8080"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  web:
+    build: ./frontend
+    environment:
+      API_URL: http://api:8080
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      api: {condition: service_healthy}
+volumes:
+  data:

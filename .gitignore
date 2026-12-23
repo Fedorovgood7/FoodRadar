@@ -5,3 +5,6 @@ node_modules/
 .DS_Store
 *.log
 /backend/api
+
+frontend/next-env.d.ts
+frontend/AGENTS.md
