@@ -1,2 +1,240 @@
 @import "tailwindcss";
-body { background:#f8f8f2; color:#20382c; font-family:system-ui,sans-serif }
+body {
+  background: #f8f8f2;
+  color: #20382c;
+  font-family: system-ui, sans-serif;
+}
+header {
+  background: white;
+  border-bottom: 1px solid #e1e4da;
+}
+nav,
+main {
+  width: min(1120px, 92%);
+  margin: auto;
+}
+nav,
+.title,
+.search,
+.stock,
+.products button,
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+nav {
+  height: 80px;
+}
+.brand {
+  margin-right: auto;
+  font-size: 24px;
+  font-weight: 750;
+  letter-spacing: -1px;
+  padding: 0;
+}
+main {
+  padding: 36px 0 110px;
+}
+fieldset {
+  min-width: 0;
+}
+button,
+input:not([type="checkbox"]),
+select {
+  border-radius: 28px;
+  padding: 12px 18px;
+  min-height: 46px;
+}
+button {
+  cursor: pointer;
+  font-weight: 550;
+}
+button:hover {
+  background: #e9eedc;
+}
+button:disabled {
+  opacity: 0.6;
+}
+.green,
+.green:hover {
+  background: #24553e;
+  color: white;
+}
+h1 {
+  font: normal clamp(36px, 5vw, 62px)/1.05 Georgia;
+  letter-spacing: -0.045em;
+}
+h2 {
+  font-size: 25px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  margin: 22px 0 16px;
+}
+section,
+.panel,
+.products button {
+  background: white;
+  padding: 26px;
+  border-radius: 22px;
+}
+.hero,
+.columns,
+.products {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.hero,
+.tint {
+  background: #e5edcf;
+}
+.hero {
+  padding: 0;
+  overflow: hidden;
+}
+.hero > div {
+  padding: clamp(24px, 4vw, 52px);
+  align-self: center;
+  min-width: 0;
+}
+.hero aside {
+  background: url(/food.png) left top/202% 202%;
+  min-height: 320px;
+}
+p {
+  margin: 16px 0 24px;
+}
+input:not([type="checkbox"]),
+select {
+  background: white;
+  border: 1px solid #dce1d5;
+  width: 100%;
+  min-width: 0;
+}
+.products,
+.columns {
+  gap: 16px;
+}
+.products {
+  grid-template-columns: repeat(3, 1fr);
+}
+.products button,
+.title,
+.stock {
+  justify-content: space-between;
+}
+.products button {
+  padding: 18px 22px;
+}
+.products span,
+small {
+  color: #576555;
+}
+.columns {
+  grid-template-columns: 2fr 3fr;
+  align-items: start;
+  margin-top: 26px;
+}
+section h2,
+.panel h2 {
+  margin-top: 0;
+}
+.tabs {
+  overflow: auto;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.tabs button {
+  padding: 10px 12px;
+}
+.stock {
+  width: 100%;
+  border-top: 1px solid #203b2b22;
+  border-radius: 0;
+  text-align: left;
+  padding: 16px 0;
+  font-weight: 400;
+}
+small {
+  display: block;
+}
+.soon {
+  color: #85400c;
+}
+.red {
+  color: #a42a21;
+}
+.panel {
+  max-width: 480px;
+  margin: auto;
+}
+.panel label {
+  display: block;
+  margin: 18px 0;
+}
+.panel input,
+.panel select {
+  margin-top: 6px;
+}
+.panel button {
+  width: 100%;
+  margin-top: 6px;
+}
+@media (max-width: 850px) {
+  .products {
+    grid-template-columns: 1fr 1fr;
+  }
+  .columns,
+  .hero {
+    grid-template-columns: 100%;
+  }
+  .hero aside {
+    grid-row: 1;
+    min-height: 0;
+    aspect-ratio: 2;
+    background-size: 202% 250%;
+  }
+}
+@media (max-width: 620px) {
+  nav {
+    height: 62px;
+    gap: 2px;
+  }
+  .brand {
+    font-size: 20px;
+  }
+  nav button:not(.brand):not(:last-child) {
+    position: fixed;
+    bottom: 0;
+    width: 50%;
+    left: 0;
+    border-radius: 0;
+    background: #fff;
+    z-index: 2;
+    box-shadow: 0 -2px 12px #203b2b12;
+    padding-bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+  nav button:nth-child(3) {
+    left: 50% !important;
+  }
+  nav button.green:not(.brand) {
+    background: #24553e !important;
+  }
+  .products {
+    grid-template-columns: 1fr;
+  }
+  main {
+    padding-top: 18px;
+  }
+  .title button {
+    font-size: 14px;
+    padding: 10px;
+  }
+  .title {
+    flex-wrap: wrap;
+  }
+  section,
+  .panel {
+    padding: 18px;
+  }
+}
