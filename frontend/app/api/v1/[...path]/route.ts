@@ -21,4 +21,10 @@ async function proxy(req: Request) {
   }
   return new Response(res.body, { status: res.status, headers: out });
 }
-export { proxy as GET, proxy as POST, proxy as PATCH, proxy as DELETE };
+export {
+  proxy as GET,
+  proxy as POST,
+  proxy as PATCH,
+  proxy as PUT,
+  proxy as DELETE,
+};

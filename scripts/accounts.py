@@ -40,6 +40,15 @@ try:
     assert a('GET','me',status=200)['name']=='Анна'
     assert any(l['quantity']==80 for l in a('GET','me/pantry',status=200))
     a('DELETE',item)
+    a('PUT','me/equipment',dict(equipment=['Духовка']))
+    assert a('GET','me',status=200)['equipment']==['Духовка']
+    a('POST',path,dict(ingredient=0,custom='Кефир домашний',unit='мл',quantity=200))
+    a('POST',path,dict(ingredient=1,custom='Молоко домашнее',unit='мл',quantity=100))
+    lots=a('GET','me/pantry',status=200)
+    assert any(l['canonical']=='Молоко' and l['custom'] for l in lots)
+    assert not b('GET','me/pantry',status=200)
+    results=a('POST','recipes/match',dict(lots=lots,equipment=['Духовка'],servings=1),200)
+    assert next(x for x in results if x['ID']==0)['Parts'][1]['Note']=='Есть'
     print('Accounts and lots OK')
 finally:
     for c in (a,b):

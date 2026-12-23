@@ -1,17 +1,25 @@
 "use client";
+import Recipes from "./Recipes";
 import { useState, useEffect, FormEvent } from "react";
 
-type Product = { id: number; name: string; unit: string };
-type Lot = Product & {
+export type Product = { id: number; name: string; unit: string };
+export type Lot = Product & {
+  canonical: string | null;
+  custom: string | null;
   ingredient: number;
   quantity: number | null;
   approximate: boolean;
   expires: string | null;
   days: number | null;
 };
-type User = { name: string; email: string; timezone: string };
+type User = {
+  equipment: string[] | null;
+  name: string;
+  email: string;
+  timezone: string;
+};
 const lotsPath = "/me/pantry/lots";
-async function api(path: string, method = "GET", data?: object) {
+export async function api(path: string, method = "GET", data?: object) {
   const response = await fetch("/api/v1" + path, {
     method,
     headers: { "Content-Type": "application/json", "X-FoodRadar": "1" },
@@ -46,6 +54,8 @@ export default function Kitchen({
   const [error, warn] = useState(""),
     [busy, lock] = useState(false),
     [filter, select] = useState(0);
+  const [link, setLink] = useState(0);
+  const [measure, setMeasure] = useState("г");
   const [ready, setReady] = useState(false);
   function go(s: string) {
     show(s);
@@ -72,6 +82,8 @@ export default function Kitchen({
   }, []);
   function openLot(l: Lot | null = null, id = 0) {
     edit(l);
+    setLink(0);
+    setMeasure("г");
     choose(l?.ingredient || id);
     go(user ? "lot" : "login");
   }
@@ -98,7 +110,9 @@ export default function Kitchen({
           lotsPath + (editing ? "/" + editing.id : ""),
           editing ? "PATCH" : "POST",
           {
-            ingredient: chosen || catalog[0]?.id,
+            ingredient: chosen === -1 ? link : chosen || catalog[0]?.id,
+            custom: f.custom,
+            unit: measure,
             quantity: f.quantity ? Number(f.quantity) : null,
             approximate: !!f.quantity && !!f.approximate,
             expires: f.expires || null,
@@ -138,7 +152,11 @@ export default function Kitchen({
     choose(0);
     go("home");
   }
-  const unit = catalog.find((x) => x.id === chosen)?.unit || catalog[0]?.unit;
+  const unit =
+    editing?.unit ||
+    (chosen === -1 ? measure : undefined) ||
+    catalog.find((x) => x.id === chosen)?.unit ||
+    catalog[0]?.unit;
   const visible = lots.filter(
     (l) =>
       [true, urgent(l), l.days === null, l.days !== null && l.days < 0][filter],
@@ -186,6 +204,13 @@ export default function Kitchen({
             Кладовая
           </button>
           <button
+            className={screen === "recipes" ? "green" : ""}
+            disabled={!ready}
+            onClick={() => go("recipes")}
+          >
+            Рецепты
+          </button>
+          <button
             disabled={!ready}
             onClick={() => {
               choose(0);
@@ -203,6 +228,19 @@ export default function Kitchen({
           </p>
         )}
         <fieldset disabled={busy}>
+          {screen === "recipes" && (
+            <Recipes
+              lots={lots}
+              catalog={catalog}
+              equipment={user?.equipment ?? null}
+              signed={!!user}
+              save={async (equipment) => {
+                await api("/me/equipment", "PUT", { equipment });
+                await refresh();
+              }}
+            />
+          )}
+
           {screen === "home" && (
             <>
               <section className="hero">
@@ -221,7 +259,12 @@ export default function Kitchen({
                 </div>
                 <aside />
               </section>
-              <h2>Каталог продуктов</h2>
+              <div className="title">
+                <h2>Каталог продуктов</h2>
+                <button onClick={() => openLot(null, -1)}>
+                  ＋ Свой продукт
+                </button>
+              </div>
               {!items ? (
                 "Каталог временно недоступен"
               ) : !items.length ? (
@@ -253,6 +296,9 @@ export default function Kitchen({
               <div className="columns">
                 <section className="tint">
                   <h2>Использовать скорее</h2>
+                  <button className="green" onClick={() => go("recipes")}>
+                    Подобрать блюда →
+                  </button>
                   {lots.some(urgent)
                     ? lots.filter(urgent).map(row)
                     : "Нет партий со сроком в ближайшие два дня."}
@@ -295,6 +341,7 @@ export default function Kitchen({
                     value={chosen || catalog[0]?.id || ""}
                     onChange={(e) => choose(+e.target.value)}
                   >
+                    <option value="-1">＋ Своё название</option>
                     {catalog.map((i) => (
                       <option key={i.id} value={i.id}>
                         {i.name}
@@ -302,6 +349,52 @@ export default function Kitchen({
                     ))}
                   </select>
                 </label>
+              )}
+              {chosen === -1 && !editing && (
+                <>
+                  <label>
+                    Название
+                    <input
+                      name="custom"
+                      required
+                      maxLength={100}
+                      defaultValue={query}
+                    />
+                  </label>
+                  <label>
+                    Единица
+                    <select
+                      value={measure}
+                      onChange={(e) => {
+                        setMeasure(e.target.value);
+                        setLink(0);
+                      }}
+                    >
+                      {["г", "мл", "шт."].map((x) => (
+                        <option key={x}>{x}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Учитывать в рецептах как
+                    <select
+                      value={link}
+                      onChange={(e) => setLink(+e.target.value)}
+                    >
+                      <option value={0}>Только хранить в кладовой</option>
+                      {catalog
+                        .filter((i) => i.unit === measure)
+                        .map((i) => (
+                          <option key={i.id} value={i.id}>
+                            {i.name}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                </>
+              )}
+              {editing?.custom && (
+                <p>Для рецептов · {editing.canonical || "без привязки"}</p>
               )}
               <label>
                 Остаток, {unit}
