@@ -22,6 +22,10 @@ import (
 )
 
 type input struct {
+	Day, Amount, Source, Suggestion string
+	Checked                         bool
+	Nutrients                       []*float64
+
 	Equipment                       []string
 	Custom, Unit                    string
 	Email, Password, Name, Timezone string
@@ -131,6 +135,9 @@ func accounts(router chi.Router, db *pgxpool.Pool) {
 				fail()
 				return
 			}
+			if planner(w, r, db, uid, in) {
+				return
+			}
 			var data []byte
 			switch {
 			case path == "/api/v1/auth/logout":
@@ -219,6 +226,18 @@ func accounts(router chi.Router, db *pgxpool.Pool) {
 			r.Post("/auth/"+action, handle)
 		}
 		r.Put("/me/equipment", handle)
+		for _, path := range []string{"/me/shopping-lists", "/me/nutrition/entries"} {
+			r.Get(path, handle)
+			r.Post(path, handle)
+			r.Patch(path+"/{id}", handle)
+			r.Delete(path+"/{id}", handle)
+		}
+		r.Post("/me/shopping-lists/{id}/items", handle)
+		r.Patch("/me/shopping-items/{id}", handle)
+		r.Delete("/me/shopping-items/{id}", handle)
+		r.Put("/me/minimums", handle)
+		r.Put("/me/nutrition/goals", handle)
+		r.Get("/products/barcode/{code}", handle)
 		r.Get("/me", handle)
 		r.Delete("/me", handle)
 		r.Patch("/me/preferences", handle)

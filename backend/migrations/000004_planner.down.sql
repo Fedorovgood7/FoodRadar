@@ -1,0 +1,1 @@
+DROP TABLE nutrition_goals,nutrition_entries,pantry_minimums,shopping_items,shopping_lists;

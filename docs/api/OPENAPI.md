@@ -48,3 +48,14 @@ GET /equipment возвращает доступные названия. PUT /me
 POST /me/pantry/lots дополнительно принимает custom (личное название), unit (г, мл или шт.) и ingredient (0 без связи или идентификатор с той же единицей).
 
 GET /recipes и GET /recipes/{id} отдают исходные карточки. POST /recipes/match принимает снимок lots из GET /me/pantry, equipment, servings от 1 до 12 и необязательный cream для омлета. Гости передают canonical и unit без количества. Результат — массив карточек со статусом Group, пояснениями Parts[].Note, ToolNote, Soon и Score. Расчёт не меняет кладовую.
+
+## Миграция 000004
+
+Все операции требуют сессии. При изменении передавайте X-FoodRadar со значением 1. Успех записи — 204.
+
+- GET /me/shopping-lists возвращает lists с items и minimums. POST с name создаёт список. PATCH и DELETE /me/shopping-lists/{id} меняют и удаляют его.
+- POST /me/shopping-lists/{id}/items принимает name, amount и необязательный ключ suggestion, уникальный внутри списка. PATCH /me/shopping-items/{id} принимает name, amount, checked. DELETE удаляет позицию.
+- PUT /me/minimums принимает ingredient и quantity. Ноль отключает порог. Рекомендации рассчитываются в клиенте из остатков, порогов и результата /recipes/match.
+- GET /me/nutrition/entries?from=YYYY-MM-DD&to=YYYY-MM-DD возвращает entries и версии goals вплоть до конца периода. POST и PATCH с суффиксом /{id} для изменения принимают day, name, source, quantity, unit и nutrients (ккал, Б, Ж, У, допускается null для отдельных значений). DELETE /me/nutrition/entries/{id} удаляет запись.
+- PUT /me/nutrition/goals принимает day и nutrients. БЖУ обязательны. Суммы и прогресс вычисляет клиент.
+- GET /products/barcode/{code} возвращает code, name, brand, basis и nutrients. 422 — неверный код, 404 — нет товара, 503 — нет связи с каталогом.

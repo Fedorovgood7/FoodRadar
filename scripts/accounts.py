@@ -49,7 +49,43 @@ try:
     assert not b('GET','me/pantry',status=200)
     results=a('POST','recipes/match',dict(lots=lots,equipment=['Духовка'],servings=1),200)
     assert next(x for x in results if x['ID']==0)['Parts'][1]['Note']=='Есть'
-    print('Accounts and lots OK')
+    shopping='me/shopping-lists'
+    a('POST',shopping,dict(name='Дом'))
+    key=str(a('GET',shopping,status=200)['lists'][0]['id'])
+    target=shopping+'/'+key+'/items'
+    item=dict(name='Яйца',amount='2 шт.',suggestion='recipe:eggs')
+    for _ in range(2):
+        a('POST',target,item)
+    a('PUT','me/minimums',dict(ingredient=1,quantity=500))
+    stored=a('GET',shopping,status=200)
+    assert stored['minimums']['1']==500 and len(stored['lists'][0]['items'])==1
+    b('POST',target,item,404)
+    url='me/shopping-items/'+str(stored['lists'][0]['items'][0]['id'])
+    b('DELETE',url,status=404)
+    a('PATCH',url,dict(item,checked=True))
+    assert a('GET',shopping,status=200)['lists'][0]['items'][0]['checked']
+    a('DELETE',url)
+    a('DELETE',shopping+'/'+key)
+    diary='me/nutrition/entries'
+    week=diary+'?from=2026-01-01&to=2026-01-07'
+    for d in ['01','07']:
+        a('PUT','me/nutrition/goals',dict(day='2026-01-'+d,nutrients=[None,100,65,240]))
+    meal=dict(day='2026-01-02',name='Омлет',source='Тест',quantity=1.5,unit='порц.',nutrients=[None,12,None,8])
+    a('POST',diary,meal)
+    result=a('GET',week,status=200)
+    assert len(result['goals'])==2 and result['entries'][0]['nutrients']==meal['nutrients']
+    assert b('GET',week,status=200)['entries']==[]
+    url=diary+'/'+str(result['entries'][0]['id'])
+    b('PATCH',url,meal,404)
+    a('PATCH',url,dict(meal,quantity=2))
+    assert a('GET',week,status=200)['entries'][0]['quantity']==2
+    a('DELETE',url)
+    assert not a('GET',week,status=200)['entries']
+    a('GET','products/barcode/3017620422004',status=422)
+    print('Accounts, pantry, shopping and nutrition OK')
+    import os
+    if os.getenv('CHECK_OFF'):
+        print(a('GET','products/barcode/3017620422003',status=200))
 finally:
     for c in (a,b):
         try: c('DELETE','me')
