@@ -20,11 +20,12 @@ type ingredient struct {
 
 func routes(db *pgxpool.Pool) http.Handler {
 	r := chi.NewRouter()
+	accounts(r, db)
 	r.Get("/healthz", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(200) })
 	r.Get("/readyz", func(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
 		defer cancel()
-		if _, err := db.Exec(ctx, "SELECT id FROM ingredients LIMIT 0"); err != nil {
+		if _, err := db.Exec(ctx, "SELECT id FROM pantry_lots LIMIT 0"); err != nil {
 			http.Error(w, "unavailable", 503)
 			return
 		}
