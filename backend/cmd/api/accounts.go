@@ -22,6 +22,7 @@ import (
 )
 
 type input struct {
+	Token                           string
 	Day, Amount, Source, Suggestion string
 	Checked                         bool
 	Nutrients                       []*float64
@@ -74,6 +75,9 @@ func accounts(router chi.Router, db *pgxpool.Pool) {
 				_, err := time.LoadLocation(in.Timezone)
 				return err == nil && in.Timezone != "" && in.Timezone != "Local" && in.Name != "" && len([]rune(in.Name)) <= 60
 			}
+			if mailAction(w, r, db, in) {
+				return
+			}
 			var uid int64
 			cookie := func(token string, age int) {
 				http.SetCookie(w, &http.Cookie{Name: "fr_session", Value: token, Path: "/", MaxAge: age, HttpOnly: true, Secure: os.Getenv("COOKIE_SECURE") == "true", SameSite: http.SameSiteLaxMode})
@@ -87,6 +91,7 @@ func accounts(router chi.Router, db *pgxpool.Pool) {
 				}
 				salt := rand.Text()
 				var hash []byte
+				var verified bool
 				if path == "/api/v1/auth/register" {
 					if !validProfile() {
 						bad()
@@ -98,7 +103,7 @@ func accounts(router chi.Router, db *pgxpool.Pool) {
 						return
 					}
 				} else {
-					err = db.QueryRow(ctx, "SELECT id,salt,password_hash FROM users WHERE email=$1", email).Scan(&uid, &salt, &hash)
+					err = db.QueryRow(ctx, "SELECT id,salt,password_hash,verified_at IS NOT NULL FROM users WHERE email=$1", email).Scan(&uid, &salt, &hash, &verified)
 					match := subtle.ConstantTimeCompare(derive(in.Password, salt), hash)
 					if errors.Is(err, pgx.ErrNoRows) || err == nil && match != 1 {
 						http.Error(w, "Неверная почта или пароль", 401)
@@ -109,9 +114,21 @@ func accounts(router chi.Router, db *pgxpool.Pool) {
 					fail()
 					return
 				}
+				if path == "/api/v1/auth/register" {
+					if e := issue(ctx, db, email, "verify"); e != nil {
+						http.Error(w, "Аккаунт создан. Не удалось отправить письмо. Запросите новое подтверждение.", 503)
+						return
+					}
+					w.WriteHeader(204)
+					return
+				}
+				if !verified {
+					http.Error(w, "Подтвердите почту. При необходимости запросите новое письмо.", 403)
+					return
+				}
 				token := rand.Text()
 				key := sha256.Sum256([]byte(token))
-				_, err = db.Exec(ctx, "WITH cleanup AS (DELETE FROM sessions WHERE user_id=$2 AND expires_at<=now()) INSERT INTO sessions VALUES($1,$2,now()+interval '7 days')", key[:], uid)
+				err = db.QueryRow(ctx, "WITH cleanup AS (DELETE FROM sessions WHERE user_id=$2 AND expires_at<=now()) INSERT INTO sessions SELECT $1,id,now()+interval '7 days' FROM users WHERE id=$2 AND password_hash=$3 FOR UPDATE RETURNING user_id", key[:], uid, hash).Scan(&uid)
 				if err != nil {
 					fail()
 					return
@@ -126,7 +143,7 @@ func accounts(router chi.Router, db *pgxpool.Pool) {
 				return
 			}
 			key := sha256.Sum256([]byte(c.Value))
-			err = db.QueryRow(ctx, "SELECT user_id FROM sessions WHERE digest=$1 AND expires_at>now()", key[:]).Scan(&uid)
+			err = db.QueryRow(ctx, "SELECT user_id FROM sessions JOIN users ON users.id=user_id WHERE digest=$1 AND expires_at>now() AND verified_at IS NOT NULL", key[:]).Scan(&uid)
 			if errors.Is(err, pgx.ErrNoRows) {
 				http.Error(w, "Войдите в аккаунт", 401)
 				return
@@ -149,7 +166,7 @@ func accounts(router chi.Router, db *pgxpool.Pool) {
 					cookie("", -1)
 					break
 				}
-				err = db.QueryRow(ctx, "SELECT row_to_json(p) FROM (SELECT email,name,timezone,equipment FROM users WHERE id=$1)p", uid).Scan(&data)
+				err = db.QueryRow(ctx, "SELECT row_to_json(p) FROM (SELECT email,name,timezone,equipment,verified_at FROM users WHERE id=$1)p", uid).Scan(&data)
 			case path == "/api/v1/me/equipment":
 				if in.Equipment == nil || len(in.Equipment) > len(devices) {
 					bad()
@@ -222,7 +239,7 @@ func accounts(router chi.Router, db *pgxpool.Pool) {
 			}
 			w.WriteHeader(204)
 		}
-		for _, action := range []string{"register", "login", "logout"} {
+		for _, action := range []string{"register", "login", "logout", "verify", "resend", "forgot", "reset"} {
 			r.Post("/auth/"+action, handle)
 		}
 		r.Put("/me/equipment", handle)

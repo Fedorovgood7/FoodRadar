@@ -24,7 +24,7 @@ func protect(next http.Handler) http.Handler {
 		switch {
 		case strings.HasPrefix(path, "/api/v1/auth/") && path != "/api/v1/auth/logout":
 			limit = 20
-			key = "auth:"
+			key = path + ":"
 		case strings.HasPrefix(path, "/api/v1/products/barcode/"):
 			limit = 30
 			key = "barcode:"

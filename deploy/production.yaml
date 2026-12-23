@@ -1,4 +1,7 @@
 services:
+  mailpit:
+    profiles: ["local-only"]
+    ports: !reset []
   db:
     ports: !reset []
     restart: unless-stopped
@@ -7,6 +10,11 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgres://foodradar_app:${APP_PASSWORD:?APP_PASSWORD required}@db:5432/foodradar?sslmode=disable
+      APP_URL: https://${DOMAIN}
+      SMTP_ADDR: ${SMTP_ADDR:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
       COOKIE_SECURE: "true"
       TRUST_EDGE: "true"
     read_only: true

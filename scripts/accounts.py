@@ -1,6 +1,22 @@
 """Smoke test against the running Next.js proxy. Uses two disposable accounts."""
 import json, secrets, urllib.request, urllib.error, http.cookiejar
 
+import time, re
+
+def mail_token(address,purpose):
+    base='http://127.0.0.1:8025/api/v1/'
+    for _ in range(40):
+        with urllib.request.urlopen(base+'messages?limit=100',timeout=3) as r:
+            messages=json.load(r)['messages']
+        for m in messages:
+            if not any(t['Address']==address for t in m['To']):
+                continue
+            with urllib.request.urlopen(base+'message/'+m['ID'],timeout=3) as r:
+                found=re.search('#'+purpose+'=([A-Z2-7]+)',json.load(r)['Text'])
+                if found: return found[1]
+        time.sleep(.2)
+    raise AssertionError('No test mail for '+purpose)
+
 def client():
     agent = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
     def call(method, path, data=None, status=204):
@@ -23,7 +39,14 @@ path = 'me/pantry/lots'
 try:
     a('GET','me',status=401)
     for c in (a,b):
-        c('POST','auth/register',dict(creds,name='Тест',timezone='UTC',email=creds['email'] if c==a else 'b'+creds['email']))
+        login=dict(creds,email=creds['email'] if c==a else 'b'+creds['email'])
+        c('POST','auth/register',dict(login,name='Тест',timezone='UTC'))
+        c('GET','me',status=401)
+        c('POST','auth/login',login,403)
+        proof=dict(token=mail_token(login['email'],'verify'))
+        c('POST','auth/verify',proof)
+        c('POST','auth/verify',proof,422)
+        c('POST','auth/login',login)
     a('PATCH','me/preferences',dict(name='Анна',timezone='Europe/Moscow'))
     a('POST',path,dict(ingredient=1,quantity=125,expires='2025-01-01'))
     a('POST',path,dict(ingredient=1))
@@ -82,6 +105,21 @@ try:
     a('DELETE',url)
     assert not a('GET',week,status=200)['entries']
     a('GET','products/barcode/3017620422004',status=422)
+    other=client()
+    other('POST','auth/login',creds)
+    a('POST','auth/forgot',dict(email='absent@example.org'))
+    a('POST','auth/forgot',dict(email=creds['email']))
+    token=mail_token(creds['email'],'reset')
+    new=dict(creds,password=secrets.token_hex(24))
+    proof=dict(token=token,password=new['password'])
+    a('POST','auth/verify',dict(token=token),422)
+    a('POST','auth/reset',proof)
+    a('POST','auth/reset',proof,422)
+    a('GET','me',status=401)
+    other('GET','me',status=401)
+    a('POST','auth/login',creds,401)
+    a('POST','auth/login',new)
+    print('Mail verification, recovery and revoked sessions OK')
     print('Accounts, pantry, shopping and nutrition OK')
     import os
     if os.getenv('CHECK_OFF'):

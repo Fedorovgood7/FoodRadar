@@ -10,6 +10,9 @@ exec 9>"$root/release.lock"
 flock -n 9
 dc(){ docker compose --env-file "$envfile" -p foodradar-prod -f compose.yaml -f deploy/production.yaml "$@"; }
 dc config -q
+for name in SMTP_ADDR SMTP_USER SMTP_PASSWORD SMTP_FROM; do
+  grep -q "^${name}=." "$envfile" || { echo "Missing $name" >&2; exit 1; }
+done
 domain=$(sed -n 's/^DOMAIN=//p' "$envfile")
 password=$(sed -n 's/^APP_PASSWORD=//p' "$envfile")
 [[ $domain =~ ^[a-zA-Z0-9.-]+$ && $password =~ ^[0-9a-f]{64}$ ]]
@@ -26,7 +29,7 @@ SELECT 'CREATE ROLE foodradar_app LOGIN' WHERE NOT EXISTS
 ALTER ROLE foodradar_app PASSWORD '$password';
 GRANT USAGE ON SCHEMA public TO foodradar_app;
 GRANT SELECT ON ingredients TO foodradar_app;
-GRANT SELECT,INSERT,UPDATE,DELETE ON users,sessions,pantry_lots,shopping_lists,shopping_items,pantry_minimums,nutrition_entries,nutrition_goals TO foodradar_app;
+GRANT SELECT,INSERT,UPDATE,DELETE ON users,sessions,email_tokens,pantry_lots,shopping_lists,shopping_items,pantry_minimums,nutrition_entries,nutrition_goals TO foodradar_app;
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO foodradar_app;
 SQL
 dc up -d --no-deps --wait --wait-timeout 120 api
