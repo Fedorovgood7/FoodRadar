@@ -1,3 +1,4 @@
+import { openMail } from "./mail";
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 test("регистрация, кладовая, рецепт, дневник и покупки", async ({ page }) => {
@@ -17,12 +18,22 @@ test("регистрация, кладовая, рецепт, дневник и 
   const result = await page.goto("/", { waitUntil: "domcontentloaded" });
   expect(result?.headers()["x-frame-options"]).toBe("DENY");
   await layout();
-  await click("Войти");
+  await page.getByRole("button", { name: "Войти", exact: true }).last().click();
   await click("Регистрация");
-  await page.locator("[name=email]").fill(randomUUID() + "@example.org");
-  await page.locator("[name=password]").fill(randomUUID());
+  const email = randomUUID() + "@example.org",
+    password = randomUUID();
+  await page.locator("[name=email]").fill(email);
+  await page.locator("[name=password]").fill(password);
   await page.locator("[name=name]").fill("Проверка интерфейса");
   await click("Создать аккаунт");
+  await expect(
+    page.getByRole("heading", { name: "Проверьте почту" }),
+  ).toBeVisible();
+  await openMail(page, email, "verify");
+  await click("Подтвердить почту");
+  await page.locator("[name=email]").fill(email);
+  await page.locator("[name=password]").fill(password);
+  await page.getByRole("button", { name: "Войти", exact: true }).last().click();
   await expect(page.getByRole("heading", { name: "Кладовая" })).toBeVisible();
   try {
     await layout();
@@ -56,6 +67,37 @@ test("регистрация, кладовая, рецепт, дневник и 
     await click("Рекомендации");
     await expect(page.getByText("Что докупить")).toBeVisible();
     await layout();
+    if (page.viewportSize()?.width === 390) {
+      await click("Профиль");
+      await click("Выйти");
+      await page
+        .getByRole("button", { name: "Войти", exact: true })
+        .last()
+        .click();
+      await click("Забыли пароль?");
+      await page.locator("[name=email]").fill(email);
+      await click("Отправить письмо");
+      await expect(
+        page.getByRole("heading", { name: "Проверьте почту" }),
+      ).toBeVisible();
+      await openMail(page, email, "reset");
+      const pass = randomUUID();
+      await page.locator("[name=password]").fill(pass);
+      await page.locator("[name=confirm]").fill(pass);
+      await click("Изменить пароль");
+      await expect(
+        page.getByRole("heading", { name: "Вход в FoodRadar" }),
+      ).toBeVisible();
+      await page.locator("[name=email]").fill(email);
+      await page.locator("[name=password]").fill(pass);
+      await page
+        .getByRole("button", { name: "Войти", exact: true })
+        .last()
+        .click();
+      await expect(
+        page.getByRole("heading", { name: "Кладовая" }),
+      ).toBeVisible();
+    }
     expect(errors).toEqual([]);
   } finally {
     const response = await page.request.delete("/api/v1/me", {

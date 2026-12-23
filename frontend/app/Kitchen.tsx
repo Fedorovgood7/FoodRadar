@@ -66,9 +66,14 @@ export default function Kitchen({
       cream: boolean;
     } | null>(null),
     [scanned, scan] = useState("");
+  const [repeatAction, setRepeatAction] = useState("resend");
+  const [token, setToken] = useState(""),
+    [email, setEmail] = useState(""),
+    [notice, notify] = useState("");
   const [ready, setReady] = useState(false);
   function go(s: string) {
     show(s);
+    notify("");
     warn("");
     select(0);
     window.scrollTo(0, 0);
@@ -89,6 +94,23 @@ export default function Kitchen({
           warn("Не удалось загрузить профиль");
       })
       .finally(() => setReady(true));
+  }, []);
+  useEffect(() => {
+    function readLink() {
+      const link = new URLSearchParams(window.location.hash.slice(1));
+      for (const action of ["verify", "reset"]) {
+        const value = link.get(action);
+        if (value) {
+          setToken(value);
+          go(action);
+          window.history.replaceState(null, "", window.location.pathname);
+          return;
+        }
+      }
+    }
+    readLink();
+    window.addEventListener("hashchange", readLink);
+    return () => window.removeEventListener("hashchange", readLink);
   }, []);
   function openLot(l: Lot | null = null, id = 0) {
     scan("");
@@ -116,6 +138,32 @@ export default function Kitchen({
       string
     >;
     await run(async () => {
+      if (f.email) setEmail(f.email);
+      if (["forgot", "resend", "register"].includes(screen)) {
+        await api("/auth/" + screen, "POST", f);
+        setRepeatAction(screen === "forgot" ? "forgot" : "resend");
+        go("sent");
+        notify(
+          screen === "forgot"
+            ? "Если аккаунт существует, придёт ссылка для смены пароля. Она действует 30 минут."
+            : "Если адрес ожидает подтверждения, придёт ссылка на 24 часа. Проверьте также папку «Спам».",
+        );
+        return;
+      }
+      if (screen === "verify" || screen === "reset") {
+        if (screen === "reset" && f.password !== f.confirm)
+          throw Error("Пароли не совпадают");
+        await api("/auth/" + screen, "POST", { token, password: f.password });
+        setToken("");
+        if (screen === "reset") reset();
+        go("login");
+        notify(
+          screen === "verify"
+            ? "Почта подтверждена. Войдите в аккаунт."
+            : "Пароль изменён. Войдите с новым паролем.",
+        );
+        return;
+      }
       if (screen === "lot") {
         await api(
           lotsPath + (editing ? "/" + editing.id : ""),
@@ -485,6 +533,96 @@ export default function Kitchen({
               )}
             </form>
           )}
+          {notice && (
+            <p className="panel tint" role="status">
+              {notice}
+            </p>
+          )}
+          {["forgot", "resend", "verify", "reset", "sent"].includes(screen) && (
+            <form key={screen} className="panel" onSubmit={submit}>
+              <h2>
+                {
+                  (
+                    {
+                      forgot: "Восстановление пароля",
+                      resend: "Новое письмо",
+                      verify: "Подтверждение почты",
+                      reset: "Новый пароль",
+                      sent: "Проверьте почту",
+                    } as Record<string, string>
+                  )[screen]
+                }
+              </h2>
+              {["forgot", "resend"].includes(screen) && (
+                <label>
+                  Почта
+                  <input
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    required
+                    defaultValue={email}
+                  />
+                </label>
+              )}
+              {screen === "reset" && (
+                <>
+                  <label>
+                    Новый пароль
+                    <input
+                      type="password"
+                      name="password"
+                      minLength={10}
+                      autoComplete="new-password"
+                      required
+                      placeholder="От 10 символов"
+                    />
+                  </label>
+                  <label>
+                    Повторите пароль
+                    <input
+                      type="password"
+                      name="confirm"
+                      minLength={10}
+                      autoComplete="new-password"
+                      required
+                    />
+                  </label>
+                </>
+              )}
+              {screen === "verify" && (
+                <p>Подтвердите адрес, если вы регистрировались в FoodRadar.</p>
+              )}
+              {screen !== "sent" && (
+                <button className="green">
+                  {screen === "verify"
+                    ? "Подтвердить почту"
+                    : screen === "reset"
+                      ? "Изменить пароль"
+                      : "Отправить письмо"}
+                </button>
+              )}
+              {["sent", "verify", "reset"].includes(screen) && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    go(
+                      screen === "reset"
+                        ? "forgot"
+                        : screen === "sent"
+                          ? repeatAction
+                          : "resend",
+                    )
+                  }
+                >
+                  Запросить новую ссылку
+                </button>
+              )}
+              <button type="button" onClick={() => go("login")}>
+                Ко входу
+              </button>
+            </form>
+          )}
           {(auth || profile) && (
             <form className="panel" key={screen} onSubmit={submit}>
               <h2>
@@ -502,6 +640,7 @@ export default function Kitchen({
                       type="email"
                       name="email"
                       autoComplete="email"
+                      defaultValue={email}
                       required
                     />
                   </label>
@@ -520,7 +659,7 @@ export default function Kitchen({
                   </label>
                 </>
               ) : (
-                <p>{user?.email}</p>
+                <p>{user?.email} · подтверждена</p>
               )}
               {screen !== "login" && (
                 <>
@@ -563,6 +702,16 @@ export default function Kitchen({
                     ? "Войти"
                     : "Создать аккаунт"}
               </button>
+              {screen === "login" && (
+                <>
+                  <button type="button" onClick={() => go("forgot")}>
+                    Забыли пароль?
+                  </button>
+                  <button type="button" onClick={() => go("resend")}>
+                    Отправить подтверждение повторно
+                  </button>
+                </>
+              )}
               {auth ? (
                 <button
                   type="button"
