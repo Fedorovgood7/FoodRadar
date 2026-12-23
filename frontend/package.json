@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "scripts": {
     "build": "next build --webpack",
-    "dev": "next dev",
+    "dev": "next dev --hostname 127.0.0.1 --port 3200",
     "start": "next start"
   },
   "dependencies": {

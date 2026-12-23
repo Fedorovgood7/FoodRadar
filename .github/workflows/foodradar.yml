@@ -56,7 +56,15 @@ jobs:
           python3 scripts/accounts.py
           python3 scripts/catalog.py
           cd frontend
-          npx playwright test
+          npx playwright test flows.spec.ts
+      - name: Check local Next.js HMR
+        working-directory: frontend
+        run: |
+          node_modules/.bin/next dev --hostname 127.0.0.1 --port 3200 > "$RUNNER_TEMP/hmr.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl --retry 10 --retry-all-errors --retry-delay 2 -fsS http://127.0.0.1:3200/ >/dev/null
+          CHECK_HMR=1 WEB_URL=http://127.0.0.1:3200 npx playwright test hmr.spec.ts --project=390
       - if: always()
         run: docker compose down -v || true
   deploy:
