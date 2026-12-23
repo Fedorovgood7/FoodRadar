@@ -85,3 +85,9 @@ go run ./cmd/recipe-ingest -check
 ~~~
 
 После проверки отчёта публикация выполняется через `go run ./cmd/recipe-ingest -publish` с последующей пересборкой API. Проверка запущенного приложения из корня — `python3 scripts/catalog.py`.
+
+## Проверки и выпуск
+
+[Сценарий GitHub Actions](.github/workflows/foodradar.yml) проверяет push в main и pull request. Выкладка запускается отдельно вручную. [Подготовка сервера, секретов, резервных копий и отката](deploy/README.md).
+
+Для проверки запущенной локальной сборки из папки frontend выполните npm ci, npx playwright install chromium и npx playwright test. Переменная WEB_URL позволяет задать другой локальный порт. При установленном Google Chrome можно использовать PW_CHANNEL=chrome. Браузерные тесты создают временные аккаунты. Для проверки восстановления тестовой БД из корня выполните bash scripts/restore-check.sh.
