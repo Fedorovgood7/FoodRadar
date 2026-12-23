@@ -1,0 +1,24 @@
+[
+  {
+    "File": "originals.json",
+    "Name": "FoodRadar",
+    "URL": "https://github.com/Fedorovgood7/FoodRadar/blob/main/backend/data/originals.json",
+    "Evidence": "Собственные тексты проекта FoodRadar и иллюстрации ImageGen для этого проекта. Внешние материалы не использованы.",
+    "Store": true,
+    "Text": true,
+    "Publish": true,
+    "SHA256": "1271cff9e55f4ea38cb855f28fff850586009879946d422ed9d098e4d0180828",
+    "Images": {
+      "food.png": {
+        "Grid": 2,
+        "Publish": true,
+        "SHA256": "b6ac32639002ce28368ee6f42eb4f4d5ad43b0e6771a92fd6d2453cfdcc6181c"
+      },
+      "harvest.png": {
+        "Grid": 3,
+        "Publish": true,
+        "SHA256": "ccfde281f2128c542825b5f13df4170e6b0d39099f1dee58110c01dae2b9e05f"
+      }
+    }
+  }
+]
